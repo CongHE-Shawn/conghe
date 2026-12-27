@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version_code": 12,
-  "version_name": "2.1.1",
-  "file": "Conghe-v2.1.1.apk",
-  "url": "/downloads/Conghe-v2.1.1.apk",
-  "sha256": "ab5b686d7eb69dfcd5860a77de3e584f4bff252861bcfe8b535ed0c533687fa8",
-  "size": 165780,
-  "notes": "- 自动发现改为 GitHub Contents API 直连（永远拿到最新 IPv6 地址），jsDelivr 镜像兜底\n- 修复 jsDelivr 缓存延迟导致地址更新不及时的问题\n- 抛弃 Tailscale，公网 IPv6 直连 + 自动发现",
-  "published_at": "2026-12-27 13:15:50"
+  "version_code": 13,
+  "version_name": "2.1.2",
+  "file": "Conghe-v2.1.2.apk",
+  "url": "/downloads/Conghe-v2.1.2.apk",
+  "sha256": "6c92acab9f59fa956313b5a4a02741f9f785b0b5c24b3cc372ae00c2599bf3ff",
+  "size": 166180,
+  "notes": "- 修复更新完成后仍反复弹出安装器的严重 BUG\n- 仅在已下载安装包的版本号严格高于当前版本时才拉起安装；安装完成或已是最新版会自动删除残留安装包\n- 同一版本只自动提示安装一次，不再每次回到前台就弹安装\n- 自动发现走 GitHub Contents API，IPv6 地址变化后及时同步",
+  "published_at": "2026-12-27 13:20:14"
 }
