@@ -539,30 +539,30 @@ _STORY_LIBRARY = {
 # 不同作家使用不同的固定角色、配色、系列名和专属故事，不再让所有账号都拍同一对猫狗。
 AUTHOR_VIDEO_STYLES = {
     "ai_xiaoman": {
-        "key": "warm_pet", "series": "橘团 & 年糕的日常",
+        "key": "warm_pet", "format": "pet_duo", "series": "橘团 & 年糕的日常",
         "lead": {"kind": "cat", "name": "橘团", "body": [0.957, 0.620, 0.267], "accent": [0.80, 0.42, 0.14]},
         "helper": {"kind": "dog", "name": "年糕", "body": [0.98, 0.87, 0.68], "accent": [0.76, 0.52, 0.32]},
         "ink": [0.285, 0.165, 0.090], "paper": [1.0, 0.965, 0.88], "highlight": [1.0, 0.86, 0.36],
         "stories": ["rain", "food", "bed", "door", "park", "toy"],
     },
     "ai_ache": {
-        "key": "tech_robot", "series": "阿澈的数码拆解局",
-        "lead": {"kind": "robot", "name": "阿螺", "body": [0.55, 0.80, 0.95], "accent": [0.22, 0.52, 0.78]},
-        "helper": {"kind": "robot", "name": "小芯", "body": [0.96, 0.86, 0.55], "accent": [0.82, 0.55, 0.18]},
+        "key": "tech_blue", "format": "tech_explainer", "series": "阿澈的数码拆解局",
+        "lead": {"kind": "device", "name": "拆解台", "body": [0.55, 0.80, 0.95], "accent": [0.22, 0.52, 0.78]},
+        "helper": {"kind": "chip", "name": "参数卡", "body": [0.96, 0.86, 0.55], "accent": [0.82, 0.55, 0.18]},
         "ink": [0.10, 0.17, 0.26], "paper": [0.92, 0.97, 1.0], "highlight": [0.35, 0.90, 0.95],
         "stories": ["ache_wake", "ache_router", "ache_battery"],
     },
     "ai_laoqin": {
-        "key": "finance_owl", "series": "老秦的账本",
-        "lead": {"kind": "owl", "name": "老算", "body": [0.72, 0.55, 0.40], "accent": [0.48, 0.32, 0.20]},
-        "helper": {"kind": "owl", "name": "小账", "body": [0.90, 0.78, 0.58], "accent": [0.62, 0.44, 0.26]},
+        "key": "finance_amber", "format": "ledger", "series": "老秦的账本",
+        "lead": {"kind": "ledger", "name": "账本", "body": [0.72, 0.55, 0.40], "accent": [0.48, 0.32, 0.20]},
+        "helper": {"kind": "calculator", "name": "计算器", "body": [0.90, 0.78, 0.58], "accent": [0.62, 0.44, 0.26]},
         "ink": [0.16, 0.11, 0.07], "paper": [1.0, 0.95, 0.82], "highlight": [1.0, 0.72, 0.25],
         "stories": ["laoqin_subscribe", "laoqin_delivery", "laoqin_rent"],
     },
     "ai_qixi": {
-        "key": "culture_fox", "series": "七喜的放映厅",
-        "lead": {"kind": "fox", "name": "阿喜", "body": [0.93, 0.45, 0.24], "accent": [0.66, 0.24, 0.12]},
-        "helper": {"kind": "fox", "name": "小七", "body": [0.98, 0.80, 0.64], "accent": [0.74, 0.36, 0.18]},
+        "key": "culture_cinema", "format": "cinema", "series": "七喜的放映厅",
+        "lead": {"kind": "screen", "name": "银幕", "body": [0.93, 0.45, 0.24], "accent": [0.66, 0.24, 0.12]},
+        "helper": {"kind": "film", "name": "胶片", "body": [0.98, 0.80, 0.64], "accent": [0.74, 0.36, 0.18]},
         "ink": [0.22, 0.10, 0.14], "paper": [1.0, 0.94, 0.93], "highlight": [1.0, 0.78, 0.45],
         "stories": ["qixi_cinema", "qixi_book", "qixi_match"],
     },
@@ -573,110 +573,109 @@ _AUTHOR_STORIES = {
     "ache_wake": {
         "keys": ("电脑", "开机", "更新", "重启", "半夜", "屏幕", "自动", "windows", "NAS", "电脑怎么自己亮了"),
         "title": "电脑怎么自己亮了",
-        "caption": "阿螺半夜路过书桌，发现电脑自己亮屏，吓得天线都歪了。小芯凑近一看，原来只是系统自动更新。结果合上盖子后，NAS 的指示灯还在闪。",
+        "caption": "半夜路过书桌，发现电脑自己亮屏，第一反应还以为是闹鬼。凑近看才发现只是系统自动更新。结果合上盖子，NAS 的指示灯还在闪——真正熬夜的是它。",
         "scenes": [
-            ("电脑怎么自己亮了", "阿螺半夜路过书桌", "谁开的机", "desk", "desk", "lead", "peek", "lead", 3.4),
-            ("屏幕弹出一排字", "阿螺吓得天线都歪了", "它活了？", "desk", "desk", "lead", "shock", "lead", 3.4),
-            ("小芯凑近看了一眼", "原来只是系统自动更新", "虚惊一场", "desk", "desk", "both", "peek", "helper", 3.5),
-            ("阿螺顺手合上盖子", "NAS 的指示灯还在闪", "还有一位", "living", "sofa", "both", "shock", "lead", 3.5),
-            ("小芯翻出定时任务", "把自动更新时间改到下午", "别熬夜了", "desk", "desk", "helper", "proud", "helper", 3.5),
-            ("书桌终于安静下来", "阿螺给 NAS 贴了张便签", "明天再折腾", "night", "sofa", "both", "sit", "lead", 3.6),
+            ("电脑怎么自己亮了", "先看电源指示灯", "自动唤醒", "desk", "desk", "lead", "peek", "lead", 3.4),
+            ("屏幕弹出一排字", "系统更新正在重启", "别急，还没完", "desk", "desk", "lead", "shock", "lead", 3.4),
+            ("NAS 指示灯还在闪", "原来定时任务排在半夜", "还有一位在加班", "living", "sofa", "lead", "peek", "lead", 3.5),
+            ("把更新时间改到下午", "再给设备留一点散热空间", "别熬夜了", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("书桌终于安静下来", "睡前看一眼任务计划", "明天再折腾", "night", "sofa", "lead", "sit", "lead", 3.6),
         ],
     },
     "ache_router": {
         "keys": ("路由器", "断网", "WiFi", "Wi-Fi", "网速", "网络", "信号", "光猫", "重启", "刷机", "router"),
         "title": "路由器为什么总在半夜断网",
-        "caption": "阿螺发现路由器每天半夜准时掉线，小芯怀疑它偷偷下班。拆开一看，既不是玄学也不是运营商，只是固件自动重启加散热太差。",
+        "caption": "路由器每天半夜准时掉线，先别怪运营商，也别急着刷机。翻一眼管理页日志，常见原因就是固件自动重启，再加上散热太差、外壳摸着发烫。",
         "scenes": [
-            ("半夜网怎么断了", "阿螺盯着路由器红灯", "又罢工？", "desk", "desk", "lead", "shock", "lead", 3.4),
-            ("小芯翻开管理页面", "日志写着一行自动重启", "每天准点", "desk", "desk", "helper", "peek", "helper", 3.5),
-            ("阿螺摸了摸外壳", "热得能当暖手宝", "先散散热", "desk", "desk", "both", "proud", "lead", 3.4),
-            ("两人给路由垫高", "又把自动重启挪到白天", "别在半夜开溜", "living", "sofa", "both", "wag", "helper", 3.5),
-            ("顺手关掉没用的功能", "指示灯终于老实了", "先观察一晚", "night", "sofa", "both", "sit", "lead", 3.6),
+            ("半夜网怎么断了", "先看路由器指示红灯", "又掉线？", "desk", "desk", "lead", "shock", "lead", 3.4),
+            ("翻开管理页面", "日志写着一行自动重启", "每天准点", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("摸一摸路由器外壳", "热得都能当暖手宝", "先散散热", "desk", "desk", "lead", "proud", "lead", 3.4),
+            ("垫高机身留出风道", "把自动重启挪到白天", "别在半夜开溜", "living", "sofa", "lead", "peek", "lead", 3.5),
+            ("顺手关掉没用的功能", "观察一晚再下结论", "先看指示灯", "night", "sofa", "lead", "sit", "lead", 3.6),
         ],
     },
     "ache_battery": {
         "keys": ("电池", "充电", "续航", "充电器", "100%", "手机", "电量", "battery"),
         "title": "充电到 100% 到底要不要拔",
-        "caption": "阿螺纠结充电到 100% 要不要拔，小芯搬来一台旧手机做演示。结论不复杂：现代手机有电源管理，但长期满电高温确实更伤电池，随用随充更省心。",
+        "caption": "手机充到 100% 要不要立刻拔？现代手机都有电源管理，真正更伤电池的是长期满电还发烫。随用随充、充电时别闷着厚壳，比盯着百分比焦虑更有用。",
         "scenes": [
-            ("充电到一百要拔吗", "阿螺盯着手机电量", "拔不拔呢", "bedroom", "bed", "lead", "peek", "lead", 3.4),
-            ("小芯搬来旧手机", "把保护机制画在屏幕上", "它会自己停", "desk", "desk", "helper", "proud", "helper", 3.5),
-            ("阿螺又摸了摸机身", "发现快充时明显发热", "热才是重点", "desk", "desk", "both", "shock", "lead", 3.5),
-            ("两人把手机挪开", "摘掉厚壳放到通风处", "凉快多了", "living", "sofa", "both", "sit", "helper", 3.5),
-            ("最后定下小规矩", "随用随充别长期闷着", "别焦虑", "night", "sofa", "both", "sit", "lead", 3.6),
+            ("充电到一百要拔吗", "先看电池图标和温度", "要不要拔", "bedroom", "bed", "lead", "peek", "lead", 3.4),
+            ("手机里有一套保护", "充满后会转为涓流供电", "它会自己停", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("但快充时明显发热", "热量才是电池的大敌", "先散热", "desk", "desk", "lead", "shock", "lead", 3.5),
+            ("摘掉厚壳放到通风处", "别压在枕头被子下面", "凉快多了", "living", "sofa", "lead", "sit", "lead", 3.5),
+            ("最后记住一句话", "随用随充，别长期闷着", "别焦虑", "night", "sofa", "lead", "sit", "lead", 3.6),
         ],
     },
     "laoqin_subscribe": {
         "keys": ("会员", "订阅", "续费", "自动续费", "视频", "音乐", "订阅制", "订阅服务", "会员费"),
         "title": "会员自动续费那点事",
-        "caption": "老算翻账本时发现一笔会员续费，小账说自己早就不用了。钱不算多，但自动续费最擅长的就是让人忘记取消。",
+        "caption": "翻账单时发现一笔会员续费，可这个会员已经两个月没打开过。钱不算多，但自动续费最擅长的，就是让人忘记取消。",
         "scenes": [
-            ("这笔钱去哪了", "老算用笔尖点了点账单", "自动续费", "desk", "desk", "lead", "peek", "lead", 3.4),
-            ("小账挠头想了想", "这个会员两个月没打开", "我忘了", "living", "sofa", "helper", "shock", "helper", 3.5),
-            ("老算把账拆开算", "每月小钱乘上十二个月", "积少成多", "desk", "desk", "both", "proud", "lead", 3.5),
-            ("小账当场去取消", "顺手关掉免密支付", "先把门关上", "desk", "desk", "helper", "proud", "helper", 3.5),
-            ("两人在账本上画圈", "下次续费前先问一句", "还用不用", "night", "sofa", "both", "sit", "lead", 3.6),
+            ("这笔钱去哪了", "账单上多了一行自动续费", "先别划走", "desk", "desk", "lead", "peek", "lead", 3.4),
+            ("每月小钱乘十二个月", "单笔不大，一年也不少", "积少成多", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("先查最近使用时间", "两个月没打开过的服务", "还用不用", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("不需要就立刻取消", "顺手关掉免密支付", "先把门关上", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("在账本上画个圈", "下次续费前先问自己", "真的需要吗", "night", "sofa", "lead", "sit", "lead", 3.6),
         ],
     },
     "laoqin_delivery": {
         "keys": ("外卖", "配送费", "跑腿", "快递", "运费", "骑手", "配送", "打包费", "delivery"),
         "title": "外卖配送费为什么越远越贵",
-        "caption": "小账点外卖时发现配送费涨了，老算把距离、时间和打包费拆开摆桌上。不是每一分钱都进了骑手口袋，但远距离那一段路，确实要有人买单。",
+        "caption": "点外卖时发现配送费涨了，别只看最后的总价。把距离、时段和打包费拆开摆上桌就会发现：远距离那一段路，确实要有人买单，但不一定都进了骑手口袋。",
         "scenes": [
-            ("配送费怎么涨了", "小账盯着结算页面", "刚才还少", "living", "sofa", "helper", "shock", "helper", 3.4),
-            ("老算拿尺子量地图", "把距离和时段摆上桌", "先看路程", "desk", "desk", "lead", "peek", "lead", 3.5),
-            ("小账翻到费用明细", "打包费配送费分开算", "原来拆开了", "desk", "desk", "both", "peek", "helper", 3.5),
-            ("老算把结论写下来", "近单省的是路远单买的是时间", "别只看总价", "desk", "desk", "lead", "proud", "lead", 3.5),
-            ("小账决定多走两步", "去楼下小店打包带走", "还能省一点", "door", "shoes", "both", "wag", "helper", 3.6),
+            ("配送费怎么涨了", "结算页比刚才多了一截", "先看明细", "living", "sofa", "lead", "shock", "lead", 3.4),
+            ("把距离和时段拆开", "路程越远、高峰越忙", "这一段是路费", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("打包费单独列一栏", "餐盒和配送费别混在一起", "分开算才清楚", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("近单省的是路", "远单买的是时间", "别只看总价", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("多走两步去楼下小店", "有时候省下的不止配送费", "还能动一动", "door", "shoes", "lead", "sit", "lead", 3.6),
         ],
     },
     "laoqin_rent": {
         "keys": ("房租", "租房", "涨租", "房东", "搬家", "押一付三", "房租涨", "租金", "rent"),
         "title": "房租涨了两百块怎么算",
-        "caption": "房东说要涨两百，小账第一反应是搬。老算却先算通勤、押金和搬家成本，发现真正该比较的不是两百块，而是搬家之后每个月多出来的时间和路费。",
+        "caption": "房东说要涨两百，第一反应是搬。但真正该比较的不是两百块，而是搬家之后每个月多出来的通勤、押金和搬家成本。把这三张纸摆一起，账才看得清。",
         "scenes": [
-            ("房租要涨两百", "小账抱着账本发呆", "要不要搬", "living", "sofa", "helper", "shock", "helper", 3.5),
-            ("老算铺开三张纸", "房租通勤押金分开列", "先别急", "desk", "desk", "lead", "peek", "lead", 3.5),
-            ("小账算到通勤费", "远一点便宜但每天多花时间", "时间也是钱", "desk", "desk", "both", "proud", "lead", 3.5),
-            ("两人又算了搬家成本", "中介费打包收拾全要算", "不是只涨两百", "desk", "desk", "both", "peek", "helper", 3.5),
-            ("最后决定先谈一谈", "把续租条件和房东讲清楚", "能谈再签", "night", "sofa", "both", "sit", "lead", 3.6),
+            ("房租要涨两百", "先别急着说搬不搬", "先算账", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("三张纸分开列", "房租、通勤、押金各一行", "别混着算", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("远一点房租便宜", "但每天多花在路上的时间", "时间也是钱", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("再加上搬家成本", "中介费、打包、收拾都要算", "不是只涨两百", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("最后再和房东谈", "把续租条件一条条讲清楚", "能谈再签", "night", "sofa", "lead", "sit", "lead", 3.6),
         ],
     },
     "qixi_cinema": {
         "keys": ("电影", "影院", "散场", "镜头", "导演", "放映", "片尾", "爆米花", "cinema", "movie"),
         "title": "电影散场后的十分钟",
-        "caption": "阿喜看完电影不走，坐在座位上把刚才那个长镜头又过了一遍。小七说片尾字幕都滚完了，阿喜却觉得好电影的后劲，往往从散场那十分钟才开始。",
+        "caption": "看完电影不急着走，坐在座位上把刚才那个长镜头又过了一遍。片尾字幕都滚完了，可好电影的后劲，往往从散场那十分钟才开始。",
         "scenes": [
-            ("散场了还不走", "阿喜盯着黑下来的银幕", "再想一会", "living", "sofa", "lead", "sit", "lead", 3.4),
-            ("小七抱着爆米花桶", "提醒他片尾字幕都滚完了", "结束了", "living", "sofa", "helper", "peek", "helper", 3.5),
-            ("阿喜比划那个长镜头", "镜头没切人却越来越近", "妙在这里", "living", "sofa", "both", "proud", "lead", 3.5),
-            ("小七突然也想起来", "原来伏笔早在开头埋过", "我没注意", "living", "sofa", "both", "shock", "helper", 3.5),
-            ("两人慢慢走出放映厅", "约好下次再看一遍", "二刷", "night", "sofa", "both", "wag", "lead", 3.6),
+            ("散场了还不走", "银幕已经慢慢暗下来", "再坐一会", "living", "sofa", "lead", "sit", "lead", 3.4),
+            ("字幕一行行滚完", "耳边还留着刚才的配乐", "片尾曲", "living", "sofa", "helper", "peek", "helper", 3.5),
+            ("回想那个长镜头", "镜头没切，人却越来越近", "妙在这里", "living", "sofa", "lead", "proud", "lead", 3.5),
+            ("原来伏笔早在开头", "第一分钟就给过答案", "二刷再看", "living", "sofa", "both", "shock", "helper", 3.5),
+            ("灯亮起才慢慢起身", "把票根夹进书里", "下次还来", "night", "sofa", "both", "wag", "lead", 3.6),
         ],
     },
     "qixi_book": {
         "keys": ("书", "读书", "阅读", "折角", "小说", "书店", "段落", "作者", "book", "read"),
         "title": "一本书读到折角那页",
-        "caption": "阿喜读到折角那页突然停下来，小七问是不是不好看。阿喜说恰恰相反，是那句话太像自己，得先合上书缓一缓。",
+        "caption": "读到折角那页突然停下来，不是因为不好看，恰恰是那句话太像自己，得先合上书缓一缓。过一会再翻回去，才发现前面早埋了伏笔。",
         "scenes": [
-            ("读到折角这页", "阿喜盯着书页不动了", "先停一下", "bedroom", "bed", "lead", "peek", "lead", 3.4),
-            ("小七凑过来问", "是不是这本书不好看", "不好看吗", "bedroom", "bed", "helper", "peek", "helper", 3.5),
-            ("阿喜摇了摇头", "把那一行指给小七看", "太像我了", "bedroom", "bed", "both", "proud", "lead", 3.5),
-            ("小七看完也沉默了", "两个人开始翻前面的段落", "原来早有伏笔", "living", "sofa", "both", "sit", "helper", 3.5),
-            ("最后书被轻轻合上", "折角留在最喜欢的那页", "改天再读", "night", "sofa", "both", "sit", "lead", 3.6),
+            ("读到折角这页", "指尖停在那一行字上", "先停一下", "bedroom", "bed", "lead", "peek", "lead", 3.4),
+            ("为什么突然合上书", "不是不好看，是太像自己", "缓一缓", "bedroom", "bed", "helper", "peek", "helper", 3.5),
+            ("把那一行再看一遍", "作者写得克制又准确", "被说中了", "bedroom", "bed", "both", "proud", "lead", 3.5),
+            ("翻回前面的段落", "才发现伏笔早就埋下", "原来如此", "living", "sofa", "both", "sit", "helper", 3.5),
+            ("轻轻把书合上", "折角留在最喜欢的那页", "改天再读", "night", "sofa", "both", "sit", "lead", 3.6),
         ],
     },
     "qixi_match": {
         "keys": ("球", "球赛", "比赛", "足球", "篮球", "体育", "冠军", "周六", "match", "football"),
         "title": "周六晚上的那场球",
-        "caption": "小七守着周六晚上的球赛，阿喜本来只想看十分钟，结果跟着紧张到最后一秒。比分出来以后，两个人一个复盘战术，一个只关心夜宵吃什么。",
+        "caption": "周六晚上的球赛，本来只想看十分钟，结果一屁股坐到终场前。最后五分钟紧张得把抱枕抱紧；终场哨响，一个复盘战术，一个只关心夜宵吃什么。",
         "scenes": [
-            ("周六晚上开球了", "小七已经占了沙发正中", "开始了", "living", "sofa", "helper", "proud", "helper", 3.4),
-            ("阿喜只想看十分钟", "结果一屁股坐到终场前", "怎么还没完", "living", "sofa", "both", "shock", "lead", 3.5),
-            ("最后五分钟太紧", "小七紧张得把抱枕抱紧", "别丢球啊", "living", "sofa", "helper", "shock", "helper", 3.5),
-            ("终场哨响", "两个人一个复盘一个喊饿", "战术挺对", "living", "sofa", "both", "wag", "lead", 3.5),
-            ("夜宵摊就在楼下", "阿喜说下一场还来", "下次买大份", "night", "sofa", "both", "sit", "helper", 3.6),
+            ("周六晚上开球了", "灯光打亮整片球场", "开始了", "living", "sofa", "lead", "proud", "lead", 3.4),
+            ("本来只看十分钟", "结果一动没动坐到终场前", "怎么还没完", "living", "sofa", "both", "shock", "helper", 3.5),
+            ("最后五分钟太紧", "紧张得把抱枕抱紧", "别丢球啊", "living", "sofa", "helper", "shock", "helper", 3.5),
+            ("终场哨响", "战术和夜宵同时被提起", "先复盘还是先吃", "living", "sofa", "both", "wag", "lead", 3.5),
+            ("夜宵摊就在楼下", "下一场还来，记得买大份", "下次见", "night", "sofa", "both", "sit", "helper", 3.6),
         ],
     },
 }
@@ -704,11 +703,12 @@ def _author_video_style(author: dict) -> dict:
         base["series"] = f"{name}的放映厅"
         base["stories"] = list(base["stories"])
         return base
-    # 生活类或未知风格：用名字哈希在四套视觉里挑一套，并带上自己的系列名
+    # 生活类或未知风格：用名字哈希在四种不同影像体裁里挑一套，并带上自己的系列名
     keys = list(AUTHOR_VIDEO_STYLES.keys())
     base = dict(AUTHOR_VIDEO_STYLES[keys[sum(ord(ch) for ch in name) % len(keys)]])
-    base["series"] = f"{name}的小剧场"
-    base["stories"] = list(base["stories"]) if base["key"] == "warm_pet" else ["rain", "food", "bed"]
+    suffix = {"pet_duo": "的小剧场", "tech_explainer": "的拆解局", "ledger": "的账本", "cinema": "的放映厅"}.get(base.get("format"), "的短片")
+    base["series"] = f"{name}{suffix}"
+    base["stories"] = list(base["stories"])
     return base
 
 
@@ -718,7 +718,7 @@ def build_story_spec(author: dict, topic: str = "") -> dict:
     style = _author_video_style(author)
     persona = str(author.get("persona") or author.get("bio") or "").lower()
     topic_clean = re.sub(r"\s+", " ", str(topic or "")).strip()
-    source = f"{topic_clean} {persona}".lower()
+    source = topic_clean.lower()
     recent = []
     try:
         recent = _recent_titles(int(author["user_id"]), 8)
@@ -768,7 +768,7 @@ def build_story_spec(author: dict, topic: str = "") -> dict:
         scenes[2]["prop"] = "none"; scenes[2]["wet"] = True
         scenes[3]["prop"] = "none"; scenes[3]["wet"] = True
         scenes[4]["prop"] = "blanket"
-    mood = "tech" if style.get("key") == "tech_robot" else ("fresh" if style.get("key") == "warm_pet" else "warm")
+    mood = "tech" if "tech" in str(style.get("key") or "") else ("fresh" if style.get("key") == "warm_pet" else "warm")
     return {"title": title, "caption": caption[:260], "series": style.get("series") or f"{author_name}的小剧场",
             "mood": mood, "author": author_name, "style": style, "scenes": scenes}
 

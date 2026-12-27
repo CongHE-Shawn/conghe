@@ -319,6 +319,7 @@ GREEN = (0.33, 0.64, 0.42)
 TAU = (0.90, 0.72, 0.47)
 LEAD_CHAR = STYLE.get("lead") if isinstance(STYLE.get("lead"), dict) else {"kind": "cat", "name": "橘团"}
 HELPER_CHAR = STYLE.get("helper") if isinstance(STYLE.get("helper"), dict) else {"kind": "dog", "name": "年糕"}
+FORMAT = STYLE.get("format") or "pet_duo"
 
 # ---------------------------------------------------------------- basic paint helpers
 def C(rgb, a=1.0):
@@ -1266,7 +1267,367 @@ def draw_blanket_over(ctx, chars, base_y, t):
     # 右边露一个小被角
     curve(ctx, [(cx + w / 2 - 22, top + 44), (cx + w / 2 + 10, top + 56), (cx + w / 2 + 22, top + 86), (cx + w / 2 + 10, top + 120)], (0.96, 0.72, 0.62), 18, outline=INK, outline_lw=8)
 
+# ---------------------------------------------------------------- 非宠物风格的专属画面（科技拆解 / 账本图解 / 电影感）
+def _draw_chrome(ctx, scene, idx, total, t, dur):
+    text = scene.get("text") or ""
+    sub = scene.get("sub") or ""
+    label_text = SPEC.get("series") or (LEAD_CHAR.get("name") or "主角") + "的小剧场"
+    label_w = min(W - 44, max(170, text_ext(ctx, label_text, 16, True).width + 78))
+    rrect(ctx, 24, 28, label_w, 34, 17, fill=INK, stroke=(YELLOW if FORMAT == "cinema" else None), lw=(2 if FORMAT == "cinema" else 0), alpha=0.92)
+    star(ctx, 45, 45, 7, fill=CREAM, stroke=None, lw=0, rot=0.2)
+    draw_text(ctx, label_text, 64, 51, 16, fill=CREAM, stroke=None, lw=0, align="left")
+    if len(text) <= 6:
+        title_lines, size = [text], 58
+    elif len(text) <= 9:
+        title_lines, size = [text], 52
+    elif len(text) <= 18:
+        half = (len(text) + 1) // 2
+        title_lines = [text[:half], text[half:]]
+        size = 50 if len(text) <= 14 else 46
+    else:
+        title_lines = wrap_cjk(text, 9, 2)
+        size = 44
+    pop = 1.0 + 0.08 * max(0.0, 1.0 - t / 0.22)
+    y0 = 132 if len(title_lines) == 1 else 114
+    end_y = draw_multiline(ctx, title_lines, W / 2, y0, size, fill=YELLOW, stroke=INK, lw=13, line_h=1.08, pop=pop)
+    if sub:
+        sub_lines = wrap_cjk(sub, 18, 2)
+        sy = min(end_y + 4, 232)
+        bh = 13 + len(sub_lines) * 24
+        maxw = max(text_ext(ctx, ln, 20, True).width for ln in sub_lines)
+        bw = min(W - 44, max(160, maxw + 46))
+        rrect(ctx, W / 2 - bw / 2, sy, bw, bh, 15, fill=INK, stroke=None, lw=0, alpha=0.86)
+        for i, ln in enumerate(sub_lines):
+            draw_text(ctx, ln, W / 2, sy + 24 + i * 24, 20, fill=CREAM, stroke=None, lw=0)
+    dots_y = 906
+    start_x = W / 2 - (total - 1) * 13
+    for i in range(total):
+        if i == idx:
+            rrect(ctx, start_x + i * 26 - 12, dots_y - 6, 24, 12, 6, fill=CREAM, stroke=INK, lw=5)
+        else:
+            ell(ctx, start_x + i * 26, dots_y, 5, 5, fill=CREAM, stroke=INK, lw=4, alpha=0.76)
+    fade = 0.0
+    if t < 0.16:
+        fade = 1.0 - t / 0.16
+    elif t > dur - 0.14:
+        fade = (t - (dur - 0.14)) / 0.14
+    if fade > 0.001:
+        src(ctx, (0.96, 0.96, 0.93) if FORMAT != "cinema" else (0.05, 0.07, 0.14), min(1.0, fade)); ctx.paint()
+
+
+def _draw_annotation(ctx, text, cx, cy, accent, paper=None, ink=None, w=320, text_size=20):
+    if not text:
+        return
+    paper = paper or CREAM
+    ink = ink or INK
+    lines = wrap_cjk(text, 9, 2)
+    h = 24 + len(lines) * 27
+    rrect(ctx, cx - w / 2 + 5, cy - h / 2 + 6, w, h, 16, fill=(0.05, 0.08, 0.14), stroke=None, lw=0, alpha=0.18)
+    rrect(ctx, cx - w / 2, cy - h / 2, w, h, 16, fill=paper, stroke=ink, lw=5)
+    rrect(ctx, cx - w / 2, cy - h / 2, 16, h, 8, fill=accent, stroke=None, lw=0)
+    for i, ln in enumerate(lines):
+        draw_text(ctx, ln, cx + 6, cy - h / 2 + 30 + i * 27, text_size, fill=ink, stroke=None, lw=0)
+
+
+def _draw_tech_scene(ctx, scene, t, idx, total, dur):
+    text = scene.get("text") or ""
+    bubble = scene.get("bubble") or ""
+    combo = f"{SPEC.get('title', '')} {text} {scene.get('sub', '')} {bubble}"
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0.0, 0.91, 0.97, 1.0)
+    g.add_color_stop_rgb(0.62, 0.83, 0.94, 0.99)
+    g.add_color_stop_rgb(1.0, 0.18, 0.30, 0.45)
+    ctx.set_source(g); ctx.paint()
+    # 蓝图网格
+    src(ctx, (0.20, 0.48, 0.72), 0.12); ctx.set_line_width(2)
+    for x in range(0, W + 1, 54):
+        ctx.move_to(x, 0); ctx.line_to(x, 700); ctx.stroke()
+    for y in range(0, 701, 54):
+        ctx.move_to(0, y); ctx.line_to(W, y); ctx.stroke()
+    # 设备背后的蓝色光晕
+    for rr, aa in [(205, 0.08), (150, 0.10), (100, 0.12)]:
+        ell(ctx, 270, 470, rr, rr, fill=(0.45, 0.86, 1.0), stroke=None, lw=0, alpha=aa)
+    # 台面
+    rrect(ctx, 28, 654, 484, 30, 12, fill=(0.22, 0.37, 0.52), stroke=INK, lw=6)
+    rrect(ctx, 60, 684, 420, 220, 0, fill=(0.16, 0.27, 0.40), stroke=None, lw=0)
+    device = "router" if any(k in combo for k in ("路由", "断网", "WiFi", "Wi-Fi", "网速", "信号", "wifi")) else ("phone" if any(k in combo for k in ("手机", "电池", "充电", "电量", "100")) else "laptop")
+    accent = (0.12, 0.42, 0.70)
+    cyan = (0.24, 0.82, 0.94)
+    if device == "laptop":
+        rrect(ctx, 104, 352, 326, 216, 18, fill=(0.16, 0.21, 0.30), stroke=INK, lw=8)
+        rrect(ctx, 122, 370, 290, 170, 10, fill=(0.07, 0.14, 0.24), stroke=accent, lw=4)
+        # 代码/更新界面
+        for i, ww in enumerate((110, 180, 80, 150, 60)):
+            xx = 142 + (idx * 13 + i * 17) % 16
+            stroke_line(ctx, [(xx, 398 + i * 25), (xx + ww, 398 + i * 25)], cyan if i != 1 else (1.0, 0.86, 0.36), 7, 0.86)
+        bar_w = 230
+        rrect(ctx, 142, 508, bar_w, 14, 7, fill=(0.18, 0.28, 0.40), stroke=None, lw=0)
+        prog = 0.25 + 0.55 * (0.5 + 0.5 * math.sin(t * 1.6 + idx))
+        rrect(ctx, 142, 508, max(24, bar_w * prog), 14, 7, fill=cyan, stroke=None, lw=0)
+        rrect(ctx, 92, 566, 350, 20, 8, fill=(0.42, 0.54, 0.66), stroke=INK, lw=6)
+        stroke_line(ctx, [(150, 576), (384, 576)], (0.72, 0.82, 0.90), 4, 0.8)
+        # 连接线到 NAS 小方块
+        rrect(ctx, 388, 600, 96, 54, 10, fill=(0.24, 0.36, 0.48), stroke=INK, lw=6)
+        for k in range(3):
+            ell(ctx, 404 + k * 24, 627, 6, 6, fill=(0.35, 0.95, 0.62) if (int(t * 2.2 + k + idx) % 3 != 0) else (0.95, 0.42, 0.36), stroke=INK, lw=3)
+        stroke_line(ctx, [(330, 586), (366, 600), (388, 618)], accent, 4, 0.75)
+    elif device == "router":
+        # 四根天线
+        for ax, ang in [(160, -0.25), (216, -0.08), (324, 0.08), (380, 0.25)]:
+            ctx.save(); ctx.translate(ax, 455); ctx.rotate(ang)
+            stroke_line(ctx, [(0, 0), (0, -150)], INK, 11)
+            stroke_line(ctx, [(0, 0), (0, -150)], (0.50, 0.64, 0.78), 5)
+            ell(ctx, 0, -150, 8, 8, fill=cyan, stroke=INK, lw=3)
+            ctx.restore()
+        # Wi-Fi 信号弧
+        for k, rr in enumerate((80, 120, 160)):
+            ctx.new_path(); ctx.arc(270, 450, rr + 4 * math.sin(t * 2 + k), math.pi * 1.12, math.pi * 1.88)
+            src(ctx, cyan, 0.55 - k * 0.12); ctx.set_line_width(7); ctx.stroke()
+        rrect(ctx, 104, 452, 332, 160, 28, fill=(0.26, 0.39, 0.54), stroke=INK, lw=9)
+        rrect(ctx, 126, 474, 288, 58, 14, fill=(0.12, 0.20, 0.30), stroke=accent, lw=4)
+        draw_text(ctx, "ROUTER", 270, 510, 24, fill=cyan, stroke=None, lw=0)
+        for k in range(5):
+            on = (int(t * 3 + k + idx) % 4 != 0)
+            col = (0.35, 0.95, 0.62) if k < 3 else ((0.95, 0.42, 0.36) if k == 3 else (1.0, 0.84, 0.36))
+            ell(ctx, 158 + k * 56, 574, 11, 11, fill=col if on else (0.30, 0.40, 0.50), stroke=INK, lw=4)
+        # 散热气浪
+        for k in range(3):
+            ph = (t * 0.9 + k * 0.33) % 1.0
+            curve(ctx, [(215 + k * 55, 446), (225 + k * 55, 420 - ph * 30), (205 + k * 55, 398 - ph * 30), (215 + k * 55, 372 - ph * 40)], (1.0, 0.78, 0.58), 5, alpha=0.5 * (1 - ph))
+    else:
+        # 手机 + 电池 + 温度
+        rrect(ctx, 186, 306, 170, 340, 30, fill=(0.14, 0.19, 0.28), stroke=INK, lw=9)
+        rrect(ctx, 202, 322, 138, 294, 20, fill=(0.93, 0.98, 1.0), stroke=accent, lw=4)
+        rrect(ctx, 232, 332, 78, 12, 6, fill=INK, stroke=None, lw=0)
+        # 电池图标
+        rrect(ctx, 220, 388, 88, 128, 14, fill=None, stroke=INK, lw=8)
+        rrect(ctx, 250, 374, 28, 16, 5, fill=INK, stroke=None, lw=0)
+        level = 0.45 + 0.25 * (0.5 + 0.5 * math.sin(t * 1.3 + idx))
+        rrect(ctx, 232, 400 + 104 * (1 - level), 64, 104 * level, 8, fill=(0.25, 0.82, 0.92), stroke=None, lw=0)
+        poly(ctx, [(286, 430), (258, 474), (280, 474), (266, 512), (300, 458), (278, 458)], fill=(1.0, 0.82, 0.30), stroke=INK, lw=4)
+        # 热量波纹
+        for k in range(3):
+            ph = (t * 1.1 + k * 0.33) % 1.0
+            stroke_line(ctx, [(370 + k * 14, 560), (384 + k * 14, 520 - ph * 30)], (0.95, 0.42, 0.36), 7, 0.7 * (1 - ph))
+        stroke_line(ctx, [(330, 540), (360, 545)], (0.95, 0.42, 0.36), 5, 0.4)
+        ell(ctx, 270, 664, 120, 12, fill=(0.05, 0.12, 0.22), stroke=None, lw=0, alpha=0.22)
+        # 参数小标签
+        rrect(ctx, 54, 588, 122, 42, 12, fill=CREAM, stroke=accent, lw=4)
+        draw_text(ctx, "电源管理", 115, 616, 19, fill=INK, stroke=None, lw=0)
+    _draw_annotation(ctx, bubble, 270, 758, accent, paper=(0.95, 0.99, 1.0), ink=INK, w=330, text_size=21)
+    _draw_chrome(ctx, scene, idx, total, t, dur)
+
+
+def _draw_ledger_scene(ctx, scene, t, idx, total, dur):
+    text = scene.get("text") or ""
+    bubble = scene.get("bubble") or ""
+    combo = f"{SPEC.get('title', '')} {text} {scene.get('sub', '')} {bubble}"
+    src(ctx, (0.98, 0.94, 0.82)); ctx.paint()
+    # 方格账纸底纹
+    src(ctx, (0.72, 0.56, 0.36), 0.16); ctx.set_line_width(2)
+    for y in range(150, 900, 38):
+        ctx.move_to(0, y); ctx.line_to(W, y); ctx.stroke()
+    src(ctx, (0.80, 0.28, 0.22), 0.28); ctx.set_line_width(3)
+    ctx.move_to(54, 150); ctx.line_to(54, 880); ctx.stroke()
+    # 主账本纸张
+    rrect(ctx, 64, 300, 430, 372, 16, fill=(0.35, 0.24, 0.14), stroke=None, lw=0, alpha=0.18)
+    rrect(ctx, 56, 292, 430, 372, 16, fill=(1.0, 0.98, 0.91), stroke=INK, lw=7)
+    # 红色账头线与横线
+    src(ctx, (0.78, 0.25, 0.20), 0.7); ctx.set_line_width(4)
+    ctx.move_to(82, 354); ctx.line_to(460, 354); ctx.stroke()
+    src(ctx, (0.55, 0.42, 0.28), 0.25); ctx.set_line_width(2)
+    for yy in (392, 430, 468, 506, 544, 582):
+        ctx.move_to(82, yy); ctx.line_to(460, yy); ctx.stroke()
+    # 账本左侧装订孔
+    for yy in (330, 470, 610):
+        ell(ctx, 76, yy, 7, 7, fill=(0.55, 0.40, 0.26), stroke=INK, lw=3)
+    # 关键小标题
+    draw_text(ctx, "账 本", 112, 334, 23, fill=(0.55, 0.22, 0.16), stroke=None, lw=0, align="left")
+    if any(k in combo for k in ("会员", "订阅", "续费")):
+        # 订阅卡片 + 循环箭头 + 开关
+        rrect(ctx, 100, 376, 200, 126, 12, fill=(0.98, 0.86, 0.64), stroke=INK, lw=5)
+        draw_text(ctx, "自动续费", 200, 414, 23, fill=INK, stroke=None, lw=0)
+        for i, ww in enumerate((128, 86, 112)):
+            stroke_line(ctx, [(120, 444 + i * 17), (120 + ww, 444 + i * 17)], (0.55, 0.40, 0.25), 5, 0.65)
+        # 循环箭头
+        ctx.new_path(); ctx.arc(384, 438, 52, 0.3, math.pi * 1.55)
+        src(ctx, (0.72, 0.30, 0.18)); ctx.set_line_width(8); ctx.stroke()
+        poly(ctx, [(398, 388), (420, 414), (392, 418)], fill=(0.72, 0.30, 0.18), stroke=None, lw=0)
+        # 开关
+        rrect(ctx, 334, 532, 108, 46, 23, fill=(0.35, 0.62, 0.42), stroke=INK, lw=5)
+        ell(ctx, 420, 555, 17, 17, fill=CREAM, stroke=INK, lw=4)
+        draw_text(ctx, "取消", 366, 562, 17, fill=CREAM, stroke=None, lw=0)
+        # 小票
+        poly(ctx, [(92, 618), (240, 618), (240, 650), (225, 642), (210, 650), (195, 642), (180, 650), (165, 642), (150, 650), (135, 642), (120, 650), (105, 642), (92, 650)], fill=CREAM, stroke=INK, lw=4)
+        stroke_line(ctx, [(112, 596), (218, 596)], (0.55, 0.40, 0.25), 5, 0.55)
+    elif any(k in combo for k in ("外卖", "配送", "打包", "运费")):
+        # 配送路线图 + 费用拆分条
+        rrect(ctx, 96, 372, 190, 136, 12, fill=(0.95, 0.87, 0.70), stroke=INK, lw=5)
+        ell(ctx, 130, 416, 10, 10, fill=(0.72, 0.30, 0.18), stroke=INK, lw=3)
+        ell(ctx, 252, 466, 10, 10, fill=(0.20, 0.48, 0.55), stroke=INK, lw=3)
+        ctx.save(); ctx.set_dash([8, 8]); ctx.move_to(130, 416); ctx.curve_to(180, 396, 190, 486, 252, 466); src(ctx, INK); ctx.set_line_width(4); ctx.stroke(); ctx.restore()
+        poly(ctx, [(160, 445), (148, 432), (160, 432), (172, 432)], fill=(0.72, 0.30, 0.18), stroke=None, lw=0)
+        # 三条费用条
+        for i, (label, ww, col) in enumerate((("路费", 145, (0.72, 0.30, 0.18)), ("时段", 95, (0.92, 0.60, 0.22)), ("打包", 68, (0.42, 0.58, 0.44)))):
+            draw_text(ctx, label, 318, 404 + i * 52, 19, fill=INK, stroke=None, lw=0, align="left")
+            rrect(ctx, 372, 386 + i * 52, 96, 20, 10, fill=(0.86, 0.80, 0.68), stroke=None, lw=0)
+            rrect(ctx, 372, 386 + i * 52, max(18, ww * 0.76), 20, 10, fill=col, stroke=INK, lw=3)
+        draw_text(ctx, "先看明细", 250, 570, 22, fill=(0.55, 0.22, 0.16), stroke=None, lw=0)
+    else:
+        # 三栏对比：房租 / 通勤 / 搬家
+        cols = [("房租", 0.72, 0.30, 0.18), ("通勤", 0.90, 0.60, 0.22), ("搬家", 0.36, 0.52, 0.42)]
+        for i, (label, rr, gg, bb) in enumerate(cols):
+            x = 92 + i * 128
+            rrect(ctx, x, 390 + (i % 2) * 14, 108, 158, 12, fill=(0.99, 0.94, 0.82), stroke=INK, lw=5)
+            rrect(ctx, x + 12, 404 + (i % 2) * 14, 84, 28, 8, fill=(rr, gg, bb), stroke=INK, lw=3)
+            draw_text(ctx, label, x + 54, 424 + (i % 2) * 14, 18, fill=CREAM, stroke=None, lw=0)
+            for j in range(3):
+                stroke_line(ctx, [(x + 18, 462 + j * 24 + (i % 2) * 14), (x + 90, 462 + j * 24 + (i % 2) * 14)], (0.45, 0.33, 0.22), 4, 0.55)
+        draw_text(ctx, "先算账，再决定", 250, 600, 22, fill=(0.55, 0.22, 0.16), stroke=None, lw=0)
+    # 计算器
+    rrect(ctx, 392, 566, 104, 138, 14, fill=(0.40, 0.48, 0.46), stroke=INK, lw=7)
+    rrect(ctx, 406, 580, 76, 28, 6, fill=(0.82, 0.90, 0.82), stroke=INK, lw=4)
+    for ry in range(2):
+        for rx in range(3):
+            ell(ctx, 424 + rx * 26, 638 + ry * 28, 9, 9, fill=(0.94, 0.90, 0.78), stroke=INK, lw=3)
+    # 金币堆
+    for k in range(4):
+        sway = 3 * math.sin(t * 3 + k + idx)
+        ell(ctx, 92 + (k % 2) * 17 + sway, 744 - k * 15, 30, 12, fill=(1.0, 0.78, 0.30), stroke=INK, lw=5)
+        ell(ctx, 92 + (k % 2) * 17 + sway, 741 - k * 15, 20, 6, fill=None, stroke=(0.70, 0.45, 0.12), lw=3)
+    # 便利贴批注
+    nw, nh = 400, 86
+    ctx.save(); ctx.translate(W / 2, 786); ctx.rotate(-0.025)
+    rrect(ctx, -nw / 2 + 5, -nh / 2 + 6, nw, nh, 8, fill=(0.15, 0.10, 0.05), stroke=None, lw=0, alpha=0.18)
+    rrect(ctx, -nw / 2, -nh / 2, nw, nh, 8, fill=YELLOW, stroke=INK, lw=5)
+    poly(ctx, [(nw / 2 - 30, -nh / 2), (nw / 2, -nh / 2), (nw / 2, -nh / 2 + 30)], fill=(1.0, 0.90, 0.60), stroke=INK, lw=3)
+    lines = wrap_cjk(bubble, 12, 2)
+    for i, ln in enumerate(lines):
+        draw_text(ctx, ln, 0, -8 + i * 26 + (len(lines) == 1) * 10, 20, fill=INK, stroke=None, lw=0)
+    ctx.restore()
+    _draw_chrome(ctx, scene, idx, total, t, dur)
+
+
+def _draw_cinema_scene(ctx, scene, t, idx, total, dur):
+    text = scene.get("text") or ""
+    bubble = scene.get("bubble") or ""
+    combo = f"{SPEC.get('title', '')} {text} {scene.get('sub', '')} {bubble}"
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0.0, 0.055, 0.075, 0.16)
+    g.add_color_stop_rgb(0.55, 0.10, 0.13, 0.25)
+    g.add_color_stop_rgb(1.0, 0.05, 0.06, 0.12)
+    ctx.set_source(g); ctx.paint()
+    # 星点 / 灰尘
+    for i in range(22):
+        sx = (i * 97 + idx * 41 + 23) % W
+        sy = 250 + (i * 53 + idx * 17) % 520
+        aa = 0.18 + 0.15 * math.sin(t * 1.5 + i)
+        ell(ctx, sx, sy, 2.2, 2.2, fill=CREAM, stroke=None, lw=0, alpha=max(0.05, aa))
+    if any(k in combo for k in ("书", "阅读", "读到", "折角", "书页", "段落")):
+        # 书页与暖灯
+        for rr, aa in [(210, 0.06), (150, 0.08), (95, 0.10)]:
+            ell(ctx, 270, 470, rr, rr, fill=(1.0, 0.82, 0.52), stroke=None, lw=0, alpha=aa)
+        # 台灯光锥
+        poly(ctx, [(80, 285), (460, 285), (380, 690), (160, 690)], fill=(1.0, 0.84, 0.55), stroke=None, lw=0, alpha=0.10)
+        # 书页（展开）
+        ctx.save(); ctx.translate(270, 532)
+        poly(ctx, [(-220, 95), (-28, 70), (-28, -88), (-220, -58)], fill=(1.0, 0.97, 0.89), stroke=INK, lw=7)
+        poly(ctx, [(28, 70), (220, 95), (220, -58), (28, -88)], fill=(0.98, 0.94, 0.84), stroke=INK, lw=7)
+        stroke_line(ctx, [(0, -92), (0, 88)], INK, 6)
+        for side in (-1, 1):
+            for k in range(6):
+                yy = -52 + k * 22
+                xx0 = side * 42
+                xx1 = side * (198 - (k % 3) * 10)
+                stroke_line(ctx, [(xx0, yy - side * 2), (xx1, yy + 8)], (0.35, 0.25, 0.16), 4, 0.55)
+        # 折角
+        poly(ctx, [(220, -58), (172, -64), (216, -18)], fill=(1.0, 0.78, 0.42), stroke=INK, lw=5)
+        ctx.restore()
+        # 漂浮的引号 / 光点
+        for k in range(3):
+            draw_text(ctx, "“", 95 + k * 150, 360 + 16 * math.sin(t * 1.4 + k), 54, fill=(1.0, 0.84, 0.52), stroke=None, lw=0, alpha=0.35)
+    elif any(k in combo for k in ("球", "比赛", "球赛", "足球", "篮球", "冠军")):
+        # 夜间球场 + 探照灯
+        for lx in (100, 440):
+            stroke_line(ctx, [(lx, 360), (lx, 270)], (0.55, 0.62, 0.75), 8)
+            poly(ctx, [(lx - 46, 260), (lx + 46, 260), (lx + 66, 130), (lx - 66, 130)], fill=(0.92, 0.95, 1.0), stroke=INK, lw=6)
+            poly(ctx, [(lx - 40, 256), (lx + 40, 256), (lx + 130 + (90 if lx < 270 else -90), 700), (lx - 120 + (90 if lx < 270 else -90), 700)], fill=(0.86, 0.93, 1.0), stroke=None, lw=0, alpha=0.07)
+        # 看台剪影
+        rrect(ctx, 0, 430, W, 150, 0, fill=(0.08, 0.11, 0.20), stroke=None, lw=0)
+        for i in range(14):
+            ell(ctx, 30 + i * 39, 432 + (i % 2) * 10, 14, 17, fill=(0.04, 0.06, 0.12), stroke=None, lw=0)
+        # 球场
+        ell(ctx, 270, 690, 300, 130, fill=(0.16, 0.37, 0.28), stroke=INK, lw=6)
+        for rr in (250, 185, 95):
+            ell(ctx, 270, 690, rr, rr * 0.38, fill=None, stroke=(0.78, 0.90, 0.82), lw=4, alpha=0.55)
+        # 足球飞行轨迹
+        px = 130 + 280 * (0.5 + 0.5 * math.sin(t * 1.8 + idx))
+        py = 590 - 150 * abs(math.sin(t * 1.4 + idx))
+        ell(ctx, px, py, 24, 24, fill=(1.0, 0.98, 0.94), stroke=INK, lw=6)
+        poly(ctx, [(px, py - 10), (px + 10, py + 4), (px - 4, py + 10)], fill=INK, stroke=None, lw=0)
+        ctx.save(); ctx.set_dash([6, 10]); ctx.move_to(100, 640); ctx.curve_to(170, 420, 320, 430, px, py); src(ctx, (1.0, 0.84, 0.52), 0.5); ctx.set_line_width(4); ctx.stroke(); ctx.restore()
+    else:
+        # 影院：银幕 + 放映光束 + 座椅剪影
+        poly(ctx, [(0, 760), (540, 760), (450, 290), (90, 290)], fill=(0.86, 0.92, 1.0), stroke=None, lw=0, alpha=0.06)
+        # 银幕
+        rrect(ctx, 54, 278, 432, 272, 10, fill=(0.94, 0.96, 1.0), stroke=INK, lw=8)
+        rrect(ctx, 66, 290, 408, 248, 5, fill=(0.17, 0.21, 0.34), stroke=None, lw=0)
+        # 银幕里的抽象长镜头：远山/人影/光晕
+        for rr, aa in [(160, 0.10), (105, 0.14)]:
+            ell(ctx, 270, 408, rr, rr * 0.62, fill=(1.0, 0.80, 0.48), stroke=None, lw=0, alpha=aa)
+        poly(ctx, [(66, 538), (160, 444), (245, 500), (330, 410), (474, 538)], fill=(0.28, 0.36, 0.52), stroke=None, lw=0)
+        ell(ctx, 312, 436, 22, 22, fill=(1.0, 0.86, 0.55), stroke=None, lw=0, alpha=0.8)
+        # 放映机光束与飘动颗粒
+        poly(ctx, [(8, 690), (22, 650), (128, 300), (54, 290)], fill=(1.0, 0.92, 0.72), stroke=None, lw=0, alpha=0.10)
+        for i in range(7):
+            ph = (t * 0.35 + i * 0.17 + idx * 0.09) % 1.0
+            ell(ctx, 50 + ph * 180, 520 - ph * 150 + 12 * math.sin(i), 4, 4, fill=(1.0, 0.90, 0.62), stroke=None, lw=0, alpha=0.5 * (1 - ph))
+        # 座椅剪影
+        for i in range(5):
+            rrect(ctx, 28 + i * 106, 610, 86, 92, 22, fill=(0.06, 0.08, 0.16), stroke=(0.22, 0.26, 0.38), lw=4)
+            rrect(ctx, 40 + i * 106, 588, 62, 46, 18, fill=(0.08, 0.10, 0.19), stroke=(0.22, 0.26, 0.38), lw=4)
+        # 爆米花桶 / 票根
+        ctx.save(); ctx.translate(414, 734); ctx.rotate(0.08)
+        poly(ctx, [(-32, -34), (32, -34), (22, 46), (-22, 46)], fill=(0.96, 0.94, 0.86), stroke=INK, lw=5)
+        for k in range(4):
+            stroke_line(ctx, [(-24 + k * 16, -32), (-18 + k * 15, 44)], (0.82, 0.30, 0.28), 7, 0.85)
+        ctx.restore()
+        rrect(ctx, 72, 716, 100, 44, 8, fill=(1.0, 0.86, 0.60), stroke=INK, lw=4)
+        ctx.save(); ctx.set_dash([5, 5]); ctx.move_to(118, 716); ctx.line_to(118, 760); src(ctx, INK); ctx.set_line_width(3); ctx.stroke(); ctx.restore()
+    # 顶部与底部之间的暗角
+    g2 = cairo.LinearGradient(0, 760, 0, 960)
+    g2.add_color_stop_rgba(0.0, 0.04, 0.05, 0.10, 0.0)
+    g2.add_color_stop_rgba(1.0, 0.04, 0.05, 0.10, 0.78)
+    ctx.set_source(g2); ctx.rectangle(0, 760, W, 200); ctx.fill()
+    # 底部金句卡片
+    if bubble:
+        lines = wrap_cjk(bubble, 14, 2)
+        bh = 26 + len(lines) * 28
+        cy = 802
+        rrect(ctx, 62, cy - bh / 2 + 5, 416, bh, 14, fill=(0.0, 0.0, 0.0), stroke=None, lw=0, alpha=0.28)
+        rrect(ctx, 60, cy - bh / 2, 420, bh, 14, fill=(0.09, 0.11, 0.20), stroke=YELLOW, lw=3, alpha=0.94)
+        for i, ln in enumerate(lines):
+            draw_text(ctx, ln, W / 2, cy - bh / 2 + 32 + i * 28, 21, fill=CREAM, stroke=None, lw=0)
+    # 胶片齿孔边框
+    for yy in range(250, 900, 42):
+        rrect(ctx, 6, yy, 12, 20, 4, fill=(0.95, 0.92, 0.82), stroke=None, lw=0, alpha=0.25)
+        rrect(ctx, W - 18, yy, 12, 20, 4, fill=(0.95, 0.92, 0.82), stroke=None, lw=0, alpha=0.25)
+    _draw_chrome(ctx, scene, idx, total, t, dur)
+
+
+def _draw_special_scene(ctx, scene, t, idx, total, dur):
+    if FORMAT == "tech_explainer":
+        _draw_tech_scene(ctx, scene, t, idx, total, dur)
+    elif FORMAT == "ledger":
+        _draw_ledger_scene(ctx, scene, t, idx, total, dur)
+    elif FORMAT == "cinema":
+        _draw_cinema_scene(ctx, scene, t, idx, total, dur)
+
+
 def draw_scene(ctx, scene, t, idx, total, dur):
+    if FORMAT in ("tech_explainer", "ledger", "cinema"):
+        _draw_special_scene(ctx, scene, t, idx, total, dur)
+        return
     text = scene.get("text") or ""
     sub = scene.get("sub") or ""
     bubble = scene.get("bubble") or ""
