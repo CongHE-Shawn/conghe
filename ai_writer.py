@@ -550,21 +550,21 @@ AUTHOR_VIDEO_STYLES = {
         "lead": {"kind": "device", "name": "拆解台", "body": [0.55, 0.80, 0.95], "accent": [0.22, 0.52, 0.78]},
         "helper": {"kind": "chip", "name": "参数卡", "body": [0.96, 0.86, 0.55], "accent": [0.82, 0.55, 0.18]},
         "ink": [0.10, 0.17, 0.26], "paper": [0.92, 0.97, 1.0], "highlight": [0.35, 0.90, 0.95],
-        "stories": ["ache_wake", "ache_router", "ache_battery"],
+        "stories": ["ache_wake", "ache_router", "ache_battery", "ache_fan", "ache_ssd", "ache_boot"],
     },
     "ai_laoqin": {
         "key": "finance_amber", "format": "ledger", "series": "老秦的账本",
         "lead": {"kind": "ledger", "name": "账本", "body": [0.72, 0.55, 0.40], "accent": [0.48, 0.32, 0.20]},
         "helper": {"kind": "calculator", "name": "计算器", "body": [0.90, 0.78, 0.58], "accent": [0.62, 0.44, 0.26]},
         "ink": [0.16, 0.11, 0.07], "paper": [1.0, 0.95, 0.82], "highlight": [1.0, 0.72, 0.25],
-        "stories": ["laoqin_subscribe", "laoqin_delivery", "laoqin_rent"],
+        "stories": ["laoqin_subscribe", "laoqin_delivery", "laoqin_rent", "laoqin_discount", "laoqin_salary", "laoqin_price"],
     },
     "ai_qixi": {
         "key": "culture_cinema", "format": "cinema", "series": "七喜的放映厅",
         "lead": {"kind": "screen", "name": "银幕", "body": [0.93, 0.45, 0.24], "accent": [0.66, 0.24, 0.12]},
         "helper": {"kind": "film", "name": "胶片", "body": [0.98, 0.80, 0.64], "accent": [0.74, 0.36, 0.18]},
         "ink": [0.22, 0.10, 0.14], "paper": [1.0, 0.94, 0.93], "highlight": [1.0, 0.78, 0.45],
-        "stories": ["qixi_cinema", "qixi_book", "qixi_match"],
+        "stories": ["qixi_cinema", "qixi_book", "qixi_match", "qixi_concert", "qixi_oldmovie", "qixi_ending"],
     },
 }
 
@@ -606,6 +606,42 @@ _AUTHOR_STORIES = {
             ("最后记住一句话", "随用随充，别长期闷着", "别焦虑", "night", "sofa", "lead", "sit", "lead", 3.6),
         ],
     },
+    "ache_fan": {
+        "keys": ("风扇", "狂转", "噪音", "发烫", "散热", "清灰", "fan"),
+        "title": "笔记本风扇为什么突然狂转",
+        "caption": "笔记本风扇突然呼呼狂转，先别怀疑电脑要起飞。打开任务管理器看看谁在占资源，再检查进风口是不是被灰尘或床单堵住；很多时候清个灰、关掉几个后台更新就安静了。",
+        "scenes": [
+            ("风扇怎么突然狂转", "先看任务管理器占用", "谁在跑", "desk", "desk", "lead", "shock", "lead", 3.4),
+            ("再看机身底部进风口", "灰尘和床单都会堵住风道", "先清灰", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("关掉几个后台更新", "风扇转速慢慢降下来", "安静多了", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("把机身垫高留出缝隙", "别放在床和沙发上用", "给它透气", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("如果还响就检查轴承", "别急着拆机硬掰", "先观察", "night", "sofa", "lead", "sit", "lead", 3.6),
+        ],
+    },
+    "ache_ssd": {
+        "keys": ("硬盘", "存储", "空间", "满了", "磁盘", "容量", "清理", "ssd"),
+        "title": "硬盘满得比想象中快",
+        "caption": "感觉没存什么东西，硬盘却红了。相册自动备份、浏览器下载缓存、旧安装包和回收站，往往才是占空间的大头。先按体积排个序，再决定删什么。",
+        "scenes": [
+            ("硬盘怎么又满了", "先按文件大小排个序", "谁占最多", "desk", "desk", "lead", "shock", "lead", 3.4),
+            ("相册备份悄悄变大", "视频和连拍最占地方", "原来在这", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("下载缓存堆了一堆", "旧安装包也没必要留", "可以清了", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("清空回收站再检查", "别把重要资料一起删", "先备份", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("给硬盘留一点余量", "太满也会拖慢系统", "别塞到红", "night", "sofa", "lead", "sit", "lead", 3.6),
+        ],
+    },
+    "ache_boot": {
+        "keys": ("开机", "启动", "变慢", "启动项", "卡顿", "开机慢", "boot"),
+        "title": "开机怎么突然变慢了",
+        "caption": "电脑开机越来越慢，不一定是硬件老了。先看开机启动项是不是装了一排，再检查系统盘空间和后台更新；关掉不需要自启的软件，往往比急着重装系统更有效。",
+        "scenes": [
+            ("开机怎么变慢了", "先数一数启动项", "谁在自启", "desk", "desk", "lead", "shock", "lead", 3.4),
+            ("一排软件都在等着开", "常用留几个就够了", "关掉不用的", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("再看系统盘剩余空间", "太满会拖慢读写速度", "留点余量", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("关闭几个开机更新", "让系统先安静启动", "清爽多了", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("最后重启验证一次", "别急着重装系统", "先排查", "night", "sofa", "lead", "sit", "lead", 3.6),
+        ],
+    },
     "laoqin_subscribe": {
         "keys": ("会员", "订阅", "续费", "自动续费", "视频", "音乐", "订阅制", "订阅服务", "会员费"),
         "title": "会员自动续费那点事",
@@ -642,6 +678,42 @@ _AUTHOR_STORIES = {
             ("最后再和房东谈", "把续租条件一条条讲清楚", "能谈再签", "night", "sofa", "lead", "sit", "lead", 3.6),
         ],
     },
+    "laoqin_discount": {
+        "keys": ("满减", "凑单", "优惠", "打折", "折扣", "促销", "满多少减"),
+        "title": "满减凑单到底省没省",
+        "caption": "为了凑满减多买一件，看着是省了，其实先看多出来的东西你到底用不用。把原价、凑单金额和实付分开写清楚，再和直接买需要的比一比，才知道是真优惠还是多花钱。",
+        "scenes": [
+            ("满减凑单省了吗", "先把原价和实付写下来", "别急着付款", "desk", "desk", "lead", "peek", "lead", 3.4),
+            ("为了满减多买一件", "多出来的东西真的需要吗", "先问自己", "desk", "desk", "lead", "shock", "lead", 3.5),
+            ("只买需要的算一遍", "不凑单和凑单分开比", "哪个更少", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("别被优惠券牵着走", "凑单也是实打实的支出", "看实付", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("最后记在账本边上", "省没省，下次一眼看懂", "看清楚再买", "night", "sofa", "lead", "sit", "lead", 3.6),
+        ],
+    },
+    "laoqin_salary": {
+        "keys": ("工资", "到手", "社保", "公积金", "个税", "五险一金", "薪水", "salary"),
+        "title": "工资到手为什么少了一截",
+        "caption": "工资到手比谈好的少一截，先别急着找财务。应发工资要先扣个人承担的社保、公积金，再算个税，剩下的才是到手。看懂工资条上的每一项，比只盯着总数更有用。",
+        "scenes": [
+            ("工资到手少一截", "先找工资条上的应发数", "不是算错", "desk", "desk", "lead", "shock", "lead", 3.4),
+            ("社保和公积金各扣一项", "个人承担部分先划走", "这是扣除", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("再算个人所得税", "扣除项不同，税额也不同", "分项看", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("剩下的才是到手", "应发和实发别混着看", "这才到手", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("把工资条存好", "换工作、贷款时都用得上", "留个底", "night", "sofa", "lead", "sit", "lead", 3.6),
+        ],
+    },
+    "laoqin_price": {
+        "keys": ("便宜", "划算", "性价比", "单价", "质量", "寿命", "值不值"),
+        "title": "便宜和划算不是一回事",
+        "caption": "便宜只是标价低，划算要算能用多久、用多少次。把单价、使用频率和寿命放在一张纸上，很多看着便宜的东西，摊到每次使用反而更贵。",
+        "scenes": [
+            ("便宜就划算吗", "先别只看标价", "分开算算", "desk", "desk", "lead", "peek", "lead", 3.4),
+            ("把单价写在一栏", "按克、按次、按年算", "单价才可比", "desk", "desk", "lead", "peek", "lead", 3.5),
+            ("再看使用频率", "偶尔用一次，不必买最贵", "够用就行", "desk", "desk", "lead", "proud", "lead", 3.5),
+            ("最后算上寿命和维修", "容易坏的便宜货并不省", "摊到每次", "desk", "desk", "lead", "shock", "lead", 3.5),
+            ("三栏放一起再决定", "划算不是抠，是算清楚", "看长期", "night", "sofa", "lead", "sit", "lead", 3.6),
+        ],
+    },
     "qixi_cinema": {
         "keys": ("电影", "影院", "散场", "镜头", "导演", "放映", "片尾", "爆米花", "cinema", "movie"),
         "title": "电影散场后的十分钟",
@@ -664,6 +736,42 @@ _AUTHOR_STORIES = {
             ("把那一行再看一遍", "作者写得克制又准确", "被说中了", "bedroom", "bed", "both", "proud", "lead", 3.5),
             ("翻回前面的段落", "才发现伏笔早就埋下", "原来如此", "living", "sofa", "both", "sit", "helper", 3.5),
             ("轻轻把书合上", "折角留在最喜欢的那页", "改天再读", "night", "sofa", "both", "sit", "lead", 3.6),
+        ],
+    },
+    "qixi_concert": {
+        "keys": ("演出", "演唱会", "音乐节", "现场", "livehouse", "舞台", "音乐", "live", "回家路", "演出散场"),
+        "title": "演出散场后的回家路",
+        "caption": "演出散场，灯光亮起，耳朵里还嗡嗡的。走在回家的路上，脑子里反复回放刚才那一段。现场最让人舍不得的，往往不是高潮，而是散场后那股还没散的余温。",
+        "scenes": [
+            ("散场了还不想走", "舞台灯一盏盏暗下来", "再来一首", "night", "none", "lead", "sit", "lead", 3.4),
+            ("人群慢慢往外挪", "耳边还留着刚才的鼓点", "还没缓过来", "night", "none", "helper", "peek", "helper", 3.5),
+            ("回家的路特别安静", "脑子里还在重播那段旋律", "回放在继续", "night", "none", "lead", "sit", "lead", 3.5),
+            ("把票根夹进手机壳", "提醒自己今晚来过", "留个纪念", "night", "none", "both", "peek", "helper", 3.5),
+            ("到家之前抬头看看", "城市的灯还没全灭", "下次再来", "night", "none", "both", "sit", "lead", 3.6),
+        ],
+    },
+    "qixi_oldmovie": {
+        "keys": ("老电影", "老片", "重看", "雨夜", "经典", "黑白", "重温"),
+        "title": "雨天重看一部老电影",
+        "caption": "下雨天不想出门，翻出一部看过很多遍的老电影。明明知道下一句台词是什么，还是会停在同一个镜头里。有些电影不是用来追结局的，是用来陪一个晚上的。",
+        "scenes": [
+            ("雨天重看老电影", "窗帘拉上，投影亮起", "就这部吧", "night", "none", "lead", "sit", "lead", 3.4),
+            ("画面颗粒有点粗", "配乐一响就熟悉了", "还是这感觉", "night", "none", "helper", "peek", "helper", 3.5),
+            ("明知道下一句台词", "还是舍不得按快进", "再看一会", "night", "none", "lead", "sit", "lead", 3.5),
+            ("窗外雨声越来越小", "电影也快到结尾", "慢一点结束", "night", "none", "both", "peek", "helper", 3.5),
+            ("片尾字幕滚完", "屋里只剩一点余温", "下次雨天见", "night", "none", "both", "sit", "lead", 3.6),
+        ],
+    },
+    "qixi_ending": {
+        "keys": ("读完", "最后一页", "结尾", "舍不得", "合上", "结局", "尾声"),
+        "title": "读到最后一页舍不得合上",
+        "caption": "一本书读到最后一页，反而越读越慢。不是结局不好，是舍不得那么快告别里面的人。把书签夹好，在桌前坐一会儿，等故事自己慢慢落地。",
+        "scenes": [
+            ("只剩最后一页了", "手指停在书页边缘", "慢点读", "bedroom", "bed", "lead", "peek", "lead", 3.4),
+            ("明明很想知道结局", "却又舍不得翻过去", "再停一会", "bedroom", "bed", "helper", "peek", "helper", 3.5),
+            ("读完最后一行字", "把书轻轻合上", "结束了", "bedroom", "bed", "lead", "sit", "lead", 3.5),
+            ("在桌前发了一会呆", "故事还在脑子里继续", "后劲真大", "living", "sofa", "both", "sit", "helper", 3.5),
+            ("把书签夹回那页", "过段时间再重读一遍", "下次再见", "night", "sofa", "both", "sit", "lead", 3.6),
         ],
     },
     "qixi_match": {
@@ -731,10 +839,12 @@ def build_story_spec(author: dict, topic: str = "") -> dict:
     stories += [(k, _AUTHOR_STORIES[k]) for k in pool_keys if k in _AUTHOR_STORIES]
     picked = None
     if topic_clean:
+        best_score = 0
         for key, item in stories:
-            if any(str(w).lower() in source for w in item.get("keys", ())):
+            score = sum(len(str(w)) for w in item.get("keys", ()) if str(w).lower() in source)
+            if score > best_score:
+                best_score = score
                 picked = (key, item)
-                break
     if not picked:
         fresh = [(k, it) for k, it in stories if it.get("title") not in recent]
         if fresh:

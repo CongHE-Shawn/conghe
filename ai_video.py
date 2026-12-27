@@ -1474,8 +1474,17 @@ def _draw_ledger_scene(ctx, scene, t, idx, total, dur):
             rrect(ctx, 372, 386 + i * 52, max(18, ww * 0.76), 20, 10, fill=col, stroke=INK, lw=3)
         draw_text(ctx, "先看明细", 250, 570, 22, fill=(0.55, 0.22, 0.16), stroke=None, lw=0)
     else:
-        # 三栏对比：房租 / 通勤 / 搬家
-        cols = [("房租", 0.72, 0.30, 0.18), ("通勤", 0.90, 0.60, 0.22), ("搬家", 0.36, 0.52, 0.42)]
+        # 三栏对比卡：按话题切换标签
+        if any(k in combo for k in ("房租", "租房", "涨租", "搬家", "租")):
+            cols = [("房租", 0.72, 0.30, 0.18), ("通勤", 0.90, 0.60, 0.22), ("搬家", 0.36, 0.52, 0.42)]
+        elif any(k in combo for k in ("满减", "凑单", "优惠", "折扣", "促销")):
+            cols = [("原价", 0.72, 0.30, 0.18), ("凑单", 0.90, 0.60, 0.22), ("实付", 0.36, 0.52, 0.42)]
+        elif any(k in combo for k in ("工资", "到手", "社保", "公积金", "个税")):
+            cols = [("应发", 0.72, 0.30, 0.18), ("扣除", 0.90, 0.60, 0.22), ("到手", 0.36, 0.52, 0.42)]
+        elif any(k in combo for k in ("便宜", "划算", "性价比", "单价", "寿命")):
+            cols = [("单价", 0.72, 0.30, 0.18), ("频率", 0.90, 0.60, 0.22), ("寿命", 0.36, 0.52, 0.42)]
+        else:
+            cols = [("项目", 0.72, 0.30, 0.18), ("成本", 0.90, 0.60, 0.22), ("结余", 0.36, 0.52, 0.42)]
         for i, (label, rr, gg, bb) in enumerate(cols):
             x = 92 + i * 128
             rrect(ctx, x, 390 + (i % 2) * 14, 108, 158, 12, fill=(0.99, 0.94, 0.82), stroke=INK, lw=5)
@@ -1523,7 +1532,7 @@ def _draw_cinema_scene(ctx, scene, t, idx, total, dur):
         sy = 250 + (i * 53 + idx * 17) % 520
         aa = 0.18 + 0.15 * math.sin(t * 1.5 + i)
         ell(ctx, sx, sy, 2.2, 2.2, fill=CREAM, stroke=None, lw=0, alpha=max(0.05, aa))
-    if any(k in combo for k in ("书", "阅读", "读到", "折角", "书页", "段落")):
+    if any(k in combo for k in ("书", "阅读", "读到", "折角", "书页", "段落", "读完", "最后一页", "结尾", "合上", "结局")):
         # 书页与暖灯
         for rr, aa in [(210, 0.06), (150, 0.08), (95, 0.10)]:
             ell(ctx, 270, 470, rr, rr, fill=(1.0, 0.82, 0.52), stroke=None, lw=0, alpha=aa)
@@ -1546,6 +1555,36 @@ def _draw_cinema_scene(ctx, scene, t, idx, total, dur):
         # 漂浮的引号 / 光点
         for k in range(3):
             draw_text(ctx, "“", 95 + k * 150, 360 + 16 * math.sin(t * 1.4 + k), 54, fill=(1.0, 0.84, 0.52), stroke=None, lw=0, alpha=0.35)
+    elif any(k in combo for k in ("演出", "演唱会", "音乐节", "livehouse", "舞台", "现场", "音乐")):
+        # 舞台灯光 + 音箱 + 漂浮音符
+        beams = [(96, (0.95, 0.45, 0.72)), (270, (0.30, 0.82, 0.95)), (444, (1.0, 0.76, 0.36))]
+        for i, (lx, col) in enumerate(beams):
+            sway = 34 * math.sin(t * 0.9 + i * 1.4 + idx)
+            poly(ctx, [(lx - 20, 330), (lx + 20, 330), (lx + sway + 120, 690), (lx + sway - 120, 690)], fill=col, stroke=None, lw=0, alpha=0.11 + 0.04 * math.sin(t * 2 + i))
+            ell(ctx, lx, 320, 22, 22, fill=(1.0, 0.96, 0.84), stroke=INK, lw=5)
+            stroke_line(ctx, [(lx, 330), (lx, 372)], (0.45, 0.50, 0.62), 7)
+        # 舞台
+        rrect(ctx, 24, 630, 492, 58, 18, fill=(0.16, 0.13, 0.25), stroke=INK, lw=6)
+        for k in range(9):
+            ell(ctx, 58 + k * 53, 626, 10 + 3 * math.sin(t * 4 + k + idx), 8, fill=(1.0, 0.82, 0.45), stroke=None, lw=0, alpha=0.55)
+        # 两侧音箱
+        for sx in (48, 418):
+            rrect(ctx, sx, 548, 74, 138, 12, fill=(0.10, 0.10, 0.17), stroke=INK, lw=6)
+            for cy in (588, 640):
+                ell(ctx, sx + 37, cy, 21, 21, fill=(0.20, 0.22, 0.32), stroke=(0.48, 0.52, 0.66), lw=4)
+                ell(ctx, sx + 37, cy, 8, 8, fill=(0.82, 0.84, 0.92), stroke=None, lw=0)
+        # 漂浮音符
+        for k in range(4):
+            nx = 150 + k * 82 + 14 * math.sin(t * 1.7 + k)
+            ny = 470 - 22 * math.sin(t * 1.2 + k * 0.9 + idx)
+            ell(ctx, nx, ny, 12, 9, fill=(1.0, 0.86, 0.52), stroke=INK, lw=4, rot=-0.3)
+            stroke_line(ctx, [(nx + 10, ny - 2), (nx + 10, ny - 38)], (1.0, 0.86, 0.52), 5)
+            stroke_line(ctx, [(nx + 10, ny - 38), (nx + 28, ny - 32)], (1.0, 0.86, 0.52), 5)
+        # 观众剪影
+        for i in range(8):
+            bob = 4 * math.sin(t * 2.4 + i + idx)
+            ell(ctx, 36 + i * 68, 744 + bob, 25, 29, fill=(0.045, 0.055, 0.12), stroke=(0.16, 0.18, 0.30), lw=3)
+            rrect(ctx, 2 + i * 68, 766 + bob, 68, 70, 22, fill=(0.045, 0.055, 0.12), stroke=(0.16, 0.18, 0.30), lw=3)
     elif any(k in combo for k in ("球", "比赛", "球赛", "足球", "篮球", "冠军")):
         # 夜间球场 + 探照灯
         for lx in (100, 440):
