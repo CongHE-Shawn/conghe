@@ -3,7 +3,7 @@
 本仓库是琮盉服务端（`/vol1/1000/conghe/server`）的云端备份，同时提供客户端自动发现服务器地址的文件：
 
 - 服务器地址发现文件：`server-address.json`
-- Raw 地址：`https://raw.githubusercontent.com/CongHE-Shawn/conghe/main/server-address.json`
+- Raw 地址：`https://fastly.jsdelivr.net/gh/CongHE-Shawn/conghe@main/server-address.json`
 - 当前默认连接方式：NAS 公网 IPv6 直连 `http://[IPv6]:8899`（不再使用 Tailscale）
 - 安卓客户端：`releases/files/Conghe-v2.1.apk`
 - 电脑客户端：`releases/files/CongheDesktop.jar`、`releases/files/CongheDesktop-v1.1.0-windows.zip`

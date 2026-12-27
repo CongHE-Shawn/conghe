@@ -95,7 +95,7 @@ def _http(method: str, url: str, data: bytes | None = None, headers: dict | None
     req = urllib.request.Request(url, data=data, headers=h, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, resp.read().decode("utf-8", "replace")[:300]
+            return resp.status, resp.read().decode("utf-8", "replace")[:4000]
     except urllib.error.HTTPError as exc:
         body = ""
         try:
@@ -216,7 +216,7 @@ def _github_discovery_url(cfg: dict) -> str:
         return ""
     path = str(cfg.get("github_path") or "conghe-discovery.json").strip().lstrip("/")
     branch = str(cfg.get("github_branch") or "main").strip()
-    return f"https://raw.githubusercontent.com/{repo}/{branch}/{urllib.parse.quote(path)}"
+    return f"https://fastly.jsdelivr.net/gh/{repo}@{branch}/{urllib.parse.quote(path)}"
 
 
 def _publish_github_discovery(ipv6: str, public_url: str, cfg: dict, now: str) -> tuple[bool, str, str]:
@@ -262,6 +262,13 @@ def _publish_github_discovery(ipv6: str, public_url: str, cfg: dict, now: str) -
         put["sha"] = sha
     code, body = _http("PUT", contents_url, json.dumps(put, ensure_ascii=False).encode("utf-8"), headers, timeout=15)
     if 200 <= code < 300:
+        # 通知 jsDelivr 刷新 CDN 缓存（失败不影响 GitHub 已更新）
+        try:
+            purge_url = f"https://purge.jsdelivr.net/gh/{repo}@{branch}/{urllib.parse.quote(path)}"
+            req2 = urllib.request.Request(purge_url, headers={"User-Agent": "conghe-ipv6-watch"})
+            urllib.request.urlopen(req2, timeout=10).read()
+        except Exception:
+            pass
         return True, f"github {code}", raw_url
     return False, f"github put {code} {body[:80]}", raw_url
 
