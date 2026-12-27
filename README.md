@@ -376,6 +376,6 @@ JSON AJAX 接口在未带 `ajax=1` / `X-Requested-With` 时仍会返回 JSON，�
 ## v2.1.0（2026-12-27）抛弃 Tailscale、GitHub 地址发现与云端备份
 - 默认服务器改为 NAS 公网 IPv6 直连，移除 Tailscale 默认地址与引导；旧版保存的 Tailscale 地址会自动迁移。
 - 服务端 `GET /api/v1/server-info` 返回 `url`（公网直连地址）与 `discovery_url`（GitHub `server-address.json`），不再返回 `tailscale_url`。
-- 安卓 v2.1.0、电脑版 v1.1.0：默认 IPv6 直连，连接失败时自动读取 `https://fastly.jsdelivr.net/gh/CongHE-Shawn/conghe@main/server-address.json` 获取最新地址并重试。
+- 安卓 v2.1.0、电脑版 v1.1.0：默认 IPv6 直连，连接失败时自动读取 `https://api.github.com/repos/CongHE-Shawn/conghe/contents/server-address.json?ref=main` 获取最新地址并重试。
 - `deploy/conghe-ipv6-watch.py` 在 IPv6 变化时自动通过 GitHub Contents API 更新仓库中的 `server-address.json`；`deploy/ddns.json` 保存在 NAS 本机且已忽略提交。
 - 仓库：<https://github.com/CongHE-Shawn/conghe>（服务端云端备份 + 服务器地址发现）。

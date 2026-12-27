@@ -216,7 +216,7 @@ def _github_discovery_url(cfg: dict) -> str:
         return ""
     path = str(cfg.get("github_path") or "conghe-discovery.json").strip().lstrip("/")
     branch = str(cfg.get("github_branch") or "main").strip()
-    return f"https://fastly.jsdelivr.net/gh/{repo}@{branch}/{urllib.parse.quote(path)}"
+    return f"https://api.github.com/repos/{repo}/contents/{urllib.parse.quote(path)}?ref={urllib.parse.quote(branch)}"
 
 
 def _publish_github_discovery(ipv6: str, public_url: str, cfg: dict, now: str) -> tuple[bool, str, str]:

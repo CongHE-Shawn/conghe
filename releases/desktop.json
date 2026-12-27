@@ -1,15 +1,15 @@
 {
   "platform": "desktop",
-  "version_code": 2,
-  "version_name": "1.1.0",
+  "version_code": 3,
+  "version_name": "1.1.1",
   "file": "CongheDesktop.jar",
   "url": "/downloads/CongheDesktop.jar",
-  "sha256": "12cec427dd8c696b6e8461febb0c2d3d134bffda4d7301040de95adc6618a2b1",
-  "size": 39489,
-  "notes": "- 抛弃 Tailscale：默认服务器改为 NAS 公网 IPv6 直连\n- 连接失败时自动通过 jsDelivr 发现文件读取最新服务器地址并重试\n- 保留自动更新（后台下载、SHA-256 校验、自动替换重启）",
-  "published_at": "2026-12-27 13:08:12",
-  "zip_url": "/downloads/CongheDesktop-v1.1.0-windows.zip",
+  "sha256": "5a5d3bbe0cdc87c8f397c21aa2cb82f37c866e07da60b02d732488f4d7a4d78b",
+  "size": 40408,
+  "notes": "- 自动发现改为 GitHub Contents API 直连优先，jsDelivr 镜像兜底\n- 修复 CDN 缓存导致服务器地址更新延迟\n- 自动更新、原生界面保持不变",
+  "published_at": "2026-12-27 13:15:50",
+  "zip_url": "/downloads/CongheDesktop-v1.1.1-windows.zip",
   "jar_url": "/downloads/CongheDesktop.jar",
-  "alt_url": "/downloads/CongheDesktop-v1.1.0-windows.zip",
+  "alt_url": "/downloads/CongheDesktop-v1.1.1-windows.zip",
   "alt_label": "下载 Windows 压缩包"
 }

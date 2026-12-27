@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version_code": 11,
-  "version_name": "2.1.0",
-  "file": "Conghe-v2.1.apk",
-  "url": "/downloads/Conghe-v2.1.apk",
-  "sha256": "cfd1a300062f35390d4b8c5def2da38fb3ff1d5494052402d500f7f65faa28f1",
-  "size": 165424,
-  "notes": "- 抛弃 Tailscale：默认服务器改为 NAS 公网 IPv6 直连，不再依赖 Tailscale\n- 新增 GitHub 地址自动发现（jsDelivr 国内可访问镜像）：连不上时自动读取 server-address.json 获取最新 IPv6 地址\n- 保留自动更新、AI 作家管理、短视频与三态审核",
-  "published_at": "2026-12-27 13:08:12"
+  "version_code": 12,
+  "version_name": "2.1.1",
+  "file": "Conghe-v2.1.1.apk",
+  "url": "/downloads/Conghe-v2.1.1.apk",
+  "sha256": "ab5b686d7eb69dfcd5860a77de3e584f4bff252861bcfe8b535ed0c533687fa8",
+  "size": 165780,
+  "notes": "- 自动发现改为 GitHub Contents API 直连（永远拿到最新 IPv6 地址），jsDelivr 镜像兜底\n- 修复 jsDelivr 缓存延迟导致地址更新不及时的问题\n- 抛弃 Tailscale，公网 IPv6 直连 + 自动发现",
+  "published_at": "2026-12-27 13:15:50"
 }

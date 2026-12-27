@@ -240,7 +240,7 @@ class APIRoutes:
     def _api_server_info(self) -> None:
         ipv6 = _json_load(IPV6_STATE) or {}
         settings = db.settings()
-        disc_default = "https://fastly.jsdelivr.net/gh/CongHE-Shawn/conghe@main/server-address.json"
+        disc_default = "https://api.github.com/repos/CongHE-Shawn/conghe/contents/server-address.json?ref=main"
         server_url = ipv6.get("public_url") or ipv6.get("url") or ""
         data = {
             "name": settings.get("site_name", "琮盉"),
