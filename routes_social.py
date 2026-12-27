@@ -1010,6 +1010,12 @@ class SocialRoutes:
         tags = ai_writer.extract_hashtags(content)
         if tags:
             self._save_tags_x(pid, tags)
+        if saved_cover or saved_media:
+            try:
+                import moderation_vision
+                moderation_vision.enqueue_post(pid)
+            except Exception:
+                pass
         url = webui.post_url(slug)
         if status == "published":
             if quote and int(quote["user_id"]) != int(self.user["id"]):
@@ -1992,6 +1998,18 @@ class SocialRoutes:
         if new_media and post.get("media_url") and post.get("media_url") != media_url:
             try:
                 media.remove_upload(post["media_url"], "media")
+            except Exception:
+                pass
+        if new_cover or new_media:
+            try:
+                import moderation_vision
+                moderation_vision.reset_and_enqueue(int(post["id"]))
+            except Exception:
+                pass
+        elif cover_url or media_url:
+            try:
+                import moderation_vision
+                moderation_vision.enqueue_post(int(post["id"]))
             except Exception:
                 pass
         tags = ai_writer.extract_hashtags(content)

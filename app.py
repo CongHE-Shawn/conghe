@@ -23,6 +23,7 @@ if str(BASE_DIR) not in sys.path:
 import core  # noqa: E402
 import db  # noqa: E402
 import media  # noqa: E402
+import moderation_vision  # noqa: E402
 import plugins  # noqa: E402
 import seed  # noqa: E402
 import social_extra  # noqa: E402
@@ -124,6 +125,7 @@ def main() -> None:
         bind_host = host
         display_host = host
     threading.Thread(target=social_extra.scheduler_loop, name="scheduled-posts", daemon=True).start()
+    threading.Thread(target=moderation_vision.start_worker, name="media-moderation-boot", daemon=True).start()
     server = Server((bind_host, args.port), Handler)
     core.app_log(f"server listening on {bind_host}:{args.port}")
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] 琮盉 CONGHE listening on http://{display_host}:{args.port}", flush=True)

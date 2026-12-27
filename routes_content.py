@@ -498,8 +498,12 @@ class ContentRoutes:
                 decision = rev.get("decision", "flag")
                 reason = rev.get("reason", "需要人工复核")
                 review_source = rev.get("source", "ollama")
-            if decision == "pass":
+            dec_norm = str(decision or "").lower().strip()
+            if dec_norm == "pass":
                 new_status, review_status, review_note = "published", "passed", f"{reason} [{review_source}]"
+            elif dec_norm in ("sensitive", "敏感", "nsfw", "adult", "mature"):
+                new_status, review_status, review_note = "published", "sensitive_auto", f"{reason} [{review_source}] · AI 标记敏感内容"
+                sensitive = 1
             else:
                 new_status, review_status, review_note = "pending", "flagged", f"{reason} [{review_source}]"
 
@@ -593,6 +597,14 @@ class ContentRoutes:
                             pass
                         db.execute("DELETE FROM attachments WHERE id=%s", (aid,))
             self._save_tags(pid, tags)
+            try:
+                import moderation_vision
+                if is_edit and saved_cover:
+                    moderation_vision.reset_and_enqueue(pid)
+                elif cover_url:
+                    moderation_vision.enqueue_post(pid)
+            except Exception:
+                pass
             for a in saved_atts:
                 db.execute(
                     "INSERT INTO attachments (user_id, post_id, stored_name, original_name, mime, ext, size) VALUES (%s,%s,%s,%s,%s,%s,%s)",

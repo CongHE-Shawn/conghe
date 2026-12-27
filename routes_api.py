@@ -1123,6 +1123,12 @@ class APIRoutes:
                 self._save_tags_x(pid, tags)
         except Exception:
             pass
+        if saved_cover or saved_media:
+            try:
+                import moderation_vision
+                moderation_vision.enqueue_post(pid)
+            except Exception:
+                pass
         url = webui.post_url(slug)
         if status == "published":
             if quote and int(quote["user_id"]) != int(u["id"]):
@@ -1723,6 +1729,18 @@ class APIRoutes:
             media.remove_upload(old["cover"], "covers")
         if new_media and old.get("media_url") and old.get("media_url") != media_url:
             media.remove_upload(old["media_url"], "media")
+        if new_cover or new_media:
+            try:
+                import moderation_vision
+                moderation_vision.reset_and_enqueue(int(old["id"]))
+            except Exception:
+                pass
+        elif cover_url or media_url:
+            try:
+                import moderation_vision
+                moderation_vision.enqueue_post(int(old["id"]))
+            except Exception:
+                pass
         try:
             import ai_writer
             self._save_tags_x(int(old["id"]), ai_writer.extract_hashtags(content))
