@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version_code": 19,
-  "version_name": "2.1.8",
-  "file": "Conghe-v2.1.8.apk",
-  "url": "/downloads/Conghe-v2.1.8.apk",
-  "sha256": "04d3de022dfe79c4ecf8bb1607fa35dcff21621d406534dfd767851b70a692e5",
-  "size": 172224,
-  "notes": "修复短视频页无法上滑/下滑切换视频（触摸事件流被中断）",
-  "published_at": "2026-12-27 14:44:24"
+  "version_code": 20,
+  "version_name": "2.1.9",
+  "file": "Conghe-v2.1.9.apk",
+  "url": "/downloads/Conghe-v2.1.9.apk",
+  "sha256": "a1314e0276505bf1d5e62669c533d58aa01aa8389e6ab55fce8df3fc96edb614",
+  "size": 172180,
+  "notes": "修复帖子详情页点赞提示“接口不存在”；修复详情页收藏按钮无反应；修复关注按钮状态回显（探索/搜索/AI作家）；服务端兼容旧版 /heart 路径。",
+  "published_at": "2026-12-27 14:57:04"
 }

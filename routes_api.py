@@ -308,11 +308,13 @@ class APIRoutes:
                       "next_before_id": int(items[-1]["id"]) if items else None})
 
     def _api_explore(self) -> None:
+        uid = int(self.user["id"]) if self.user else 0
         tags = db.query("SELECT t.name, t.slug, COUNT(pt.post_id) AS n FROM tags t JOIN post_tags pt ON pt.tag_id=t.id GROUP BY t.id ORDER BY n DESC LIMIT 12")
         users = db.query(
             """SELECT u.id, u.username, u.display_name, u.avatar, u.bio, u.role, u.is_ai,
-                      (SELECT COUNT(*) FROM follows f WHERE f.following_id=u.id) AS followers_count
-               FROM users u WHERE u.status='active' ORDER BY u.is_ai DESC, followers_count DESC, u.id ASC LIMIT 12""")
+                      (SELECT COUNT(*) FROM follows f WHERE f.following_id=u.id) AS followers_count,
+                      EXISTS(SELECT 1 FROM follows f WHERE f.follower_id=%s AND f.following_id=u.id) AS is_following
+               FROM users u WHERE u.status='active' ORDER BY u.is_ai DESC, followers_count DESC, u.id ASC LIMIT 12""", (uid,))
         snap = _json_load(SNAPSHOT_PATH) or {}
         hot = []
         for hl in (snap.get("hotlists") or []):
@@ -320,7 +322,7 @@ class APIRoutes:
                 hot.append({"list": hl.get("name") or "", "rank": int(it.get("rank") or 0), "title": it.get("title") or "", "heat": it.get("heat") or "", "url": it.get("url") or ""})
         self._api_ok({
             "tags": [{"name": t["name"], "slug": t["slug"], "count": int(t["n"] or 0)} for t in tags],
-            "suggested_users": [_user_dict(u) | {"followers_count": int(u.get("followers_count") or 0)} for u in users],
+            "suggested_users": [_user_dict(u) | {"followers_count": int(u.get("followers_count") or 0), "is_following": bool(int(u.get("is_following") or 0))} for u in users],
             "hot": hot[:20],
         })
 
@@ -331,15 +333,17 @@ class APIRoutes:
         like = "%" + q.replace("%", "").replace("_", "") + "%"
         uid = int(self.user["id"]) if self.user else 0
         users = db.query(
-            """SELECT id, username, display_name, avatar, bio, role, is_ai, created_at FROM users
+            """SELECT id, username, display_name, avatar, bio, role, is_ai, created_at,
+                      EXISTS(SELECT 1 FROM follows f WHERE f.follower_id=%s AND f.following_id=users.id) AS is_following
+               FROM users
                WHERE status='active' AND (username LIKE %s OR display_name LIKE %s OR bio LIKE %s)
-               ORDER BY is_ai DESC, id ASC LIMIT 8""", (like, like, like))
+               ORDER BY is_ai DESC, id ASC LIMIT 8""", (uid, like, like, like))
         posts = db.query(
             self._api_select() + "WHERE p.status='published' AND (p.title LIKE %s OR p.content LIKE %s OR p.excerpt LIKE %s) "
             "ORDER BY COALESCE(p.published_at, p.created_at) DESC LIMIT 30", (uid, uid, uid, like, like, like))
         posts = social_extra.filter_posts(posts, uid)
         base = self._api_base()
-        self._api_ok({"q": q, "users": [_user_dict(u) for u in users], "posts": [_post_dict(p, base, self.user) for p in posts]})
+        self._api_ok({"q": q, "users": [_user_dict(u) | {"is_following": bool(int(u.get("is_following") or 0))} for u in users], "posts": [_post_dict(p, base, self.user) for p in posts]})
 
     def _api_me(self) -> None:
         u = self._api_require_user()
@@ -547,7 +551,7 @@ class APIRoutes:
         items = []
         for a in rows:
             items.append({
-                "id": int(a["id"]), "user": _user_dict({"id": a.get("user_id"), "username": a.get("username"), "display_name": a.get("display_name"), "avatar": a.get("avatar"), "bio": a.get("bio"), "role": "ai", "is_ai": 1}),
+                "id": int(a["id"]), "user": _user_dict({"id": a.get("user_id"), "username": a.get("username"), "display_name": a.get("display_name"), "avatar": a.get("avatar"), "bio": a.get("bio"), "role": "ai", "is_ai": 1}) | {"is_following": bool(int(a.get("is_following") or 0))},
                 "name": a.get("name") or a.get("display_name") or a.get("username") or "",
                 "persona": a.get("persona") or "", "provider": a.get("provider") or "ollama",
                 "base_url": a.get("base_url") or "", "model": a.get("model") or "",
@@ -837,10 +841,10 @@ class APIRoutes:
             return self._api_ai_chat()
         if path == "/ai/chat/publish":
             return self._api_ai_chat_publish()
-        m = re.fullmatch(r"/posts/([^/]+)/(like|repost|bookmark)", path)
+        m = re.fullmatch(r"/posts/([^/]+)/(like|heart|repost|bookmark)", path)
         if m:
             action = m.group(2)
-            if action == "like":
+            if action in ("like", "heart"):
                 return self._post_like(m.group(1))
             if action == "repost":
                 return self._post_repost(m.group(1))
