@@ -781,6 +781,25 @@ class APIRoutes:
     # ------------------------------------------------------------------ POST
     def _api_post(self, sub: str) -> None:
         path = "/" + sub.strip("/")
+        if path == "/client-error":
+            try:
+                data = self.json_data or {}
+                if not isinstance(data, dict):
+                    data = {"raw": str(data)}
+                logs = ROOT / "logs"
+                logs.mkdir(parents=True, exist_ok=True)
+                entry = {
+                    "time": datetime.now().isoformat(timespec="seconds"),
+                    "version": str(data.get("version") or "")[:40],
+                    "device": str(data.get("device") or "")[:200],
+                    "phase": str(data.get("phase") or "")[:80],
+                    "stack": str(data.get("stack") or "")[:12000],
+                }
+                with open(logs / "client_crash.log", "a", encoding="utf-8") as f:
+                    f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            except Exception:
+                pass
+            return self._api_ok({"received": True})
         if path == "/login":
             return self._api_login()
         if path == "/register":

@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version_code": 16,
-  "version_name": "2.1.5",
-  "file": "Conghe-v2.1.5.apk",
-  "url": "/downloads/Conghe-v2.1.5.apk",
-  "sha256": "b5b57885ca01fd55bf0eb2fd4bb5394253efd603a3753456c2077f68ce91bb34",
-  "size": 170704,
-  "notes": "短视频改用本地缓存+TextureView/MediaPlayer彻底修复黑屏与详情页不播放；连接失败提示移除 Tailscale",
-  "published_at": "2026-12-27 13:56:57"
+  "version_code": 18,
+  "version_name": "2.1.7",
+  "file": "Conghe-v2.1.7.apk",
+  "url": "/downloads/Conghe-v2.1.7.apk",
+  "sha256": "57b2690eb2ff594052b37141e4178499dd5c2a9ff7399010a401f0a6db1bedcb",
+  "size": 172180,
+  "notes": "修复 TextureView 设置背景导致的短视频页/视频帖子闪退",
+  "published_at": "2026-12-27 14:38:35"
 }

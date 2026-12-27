@@ -445,7 +445,7 @@ def cookie_header(token: str) -> str:
 
 def _is_exempt(path: str, method: str) -> bool:
     if method == "POST":
-        if path in ("/verify", "/api/v1/verify/check", "/pulse/api/refresh"):
+        if path in ("/verify", "/api/v1/verify/check", "/pulse/api/refresh", "/api/v1/client-error"):
             return True
         return path.startswith("/pulse/api/")
     if path in ("/verify", "/api/v1/server-info", "/favicon.ico", "/robots.txt", "/download"):

@@ -105,7 +105,7 @@ class BaseHandler(BaseHTTPRequestHandler):
                     return
                 if self.path_dec == "/pulse/api/refresh":
                     return self._pulse_refresh_post()
-                if self.path_dec in ("/verify", "/api/v1/verify/check"):
+                if self.path_dec in ("/verify", "/api/v1/verify/check", "/api/v1/client-error"):
                     return self._post_route()
                 if not human_verify.gate(self, "POST"):
                     return
