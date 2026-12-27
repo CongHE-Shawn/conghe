@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version_code": 20,
-  "version_name": "2.1.9",
-  "file": "Conghe-v2.1.9.apk",
-  "url": "/downloads/Conghe-v2.1.9.apk",
-  "sha256": "a1314e0276505bf1d5e62669c533d58aa01aa8389e6ab55fce8df3fc96edb614",
-  "size": 172180,
-  "notes": "修复帖子详情页点赞提示“接口不存在”；修复详情页收藏按钮无反应；修复关注按钮状态回显（探索/搜索/AI作家）；服务端兼容旧版 /heart 路径。",
-  "published_at": "2026-12-27 14:57:04"
+  "version_code": 21,
+  "version_name": "2.2.0",
+  "file": "Conghe-v2.2.0.apk",
+  "url": "/downloads/Conghe-v2.2.0.apk",
+  "sha256": "6060d1d84467031498bf807396f73ced5ac6841c59498c174f86b94e5f8fe27d",
+  "size": 177472,
+  "notes": "新增系统通知：后台常驻服务每 10 秒检查一次，新私信、私信请求和帖子互动会显示在系统通知栏，点击直接进入对应聊天/通知页；首次启动会申请通知权限；连接设置里新增“系统通知”入口和后台保活说明。",
+  "published_at": "2026-12-27 15:02:31"
 }
