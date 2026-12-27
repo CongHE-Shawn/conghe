@@ -1,0 +1,10 @@
+{
+  "slug": "neon", "name": "霓虹夜行", "version": "1.0.0", "author": "琮盉官方", "description": "紫黑底色配荧光粉与电光青，浓烈的赛博夜店感。",
+  "home_layout": "magazine",
+  "colors": {
+    "--bg": "#090316", "--bg2": "#140626", "--panel": "rgba(24,9,46,.86)", "--panel-solid": "#17092c",
+    "--line": "rgba(255,92,220,.20)", "--text": "#fff0ff", "--muted": "#c2a3d8", "--dim": "#8a6ea6",
+    "--accent": "#ff5cdc", "--accent-2": "#55f7ff", "--accent-3": "#ffe45c",
+    "--danger": "#ff5470", "--ok": "#55f7c2", "--radius": "16px"
+  }
+}

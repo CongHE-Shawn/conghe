@@ -1,0 +1,6 @@
+/* Code highlight plugin: copy button + block polish */
+.post-content pre { position: relative; }
+.code-copy-btn { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border-radius: 7px; border: 1px solid rgba(120, 190, 255, .28); background: rgba(8, 18, 34, .82); color: #8fdfff; font: 600 11px/1.5 "JetBrains Mono", Consolas, monospace; cursor: pointer; opacity: .65; transition: opacity .15s, border-color .15s, color .15s; }
+.post-content pre:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { border-color: #42e8ff; color: #eaf5ff; }
+.code-copy-btn.done { color: #b8ff5c; border-color: rgba(184, 255, 92, .5); }

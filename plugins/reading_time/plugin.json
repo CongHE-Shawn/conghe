@@ -1,0 +1,9 @@
+{
+  "slug": "reading_time",
+  "name": "阅读时长",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "在文章底部显示预计阅读时间、字数与作者信息。",
+  "builtin": true,
+  "default_enabled": true
+}

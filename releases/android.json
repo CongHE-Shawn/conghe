@@ -1,0 +1,11 @@
+{
+  "platform": "android",
+  "version_code": 11,
+  "version_name": "2.1.0",
+  "file": "Conghe-v2.1.apk",
+  "url": "/downloads/Conghe-v2.1.apk",
+  "sha256": "a41f69fc919b89dc650ad35c1757a72302b4747a8e205c9df6ba8478d73b8b5f",
+  "size": 165412,
+  "notes": "- 抛弃 Tailscale：默认服务器改为 NAS 公网 IPv6 直连，不再依赖 Tailscale\n- 新增 GitHub 地址自动发现：连不上时自动读取 server-address.json 获取最新 IPv6 地址\n- 保留自动更新、AI 作家管理、短视频与三态审核",
+  "published_at": "2026-12-27 12:59:21"
+}

@@ -1,0 +1,7 @@
+# 琮盉 (CONGHE) 运行于系统 Python 3.11，HTTP 服务、模板、路由、AI 调用均使用标准库。
+# Python 依赖：
+PyMySQL==1.2.4      # 已内置在 vendor/pymysql（离线可用）；重新安装时可执行 pip install PyMySQL==1.2.4
+Markdown==3.4.1     # Debian/Ubuntu: sudo apt install python3-markdown
+# 系统依赖：
+#   ffmpeg          # 头像 256x256 压缩、封面最大宽 1280 压缩
+#   Ollama          # 内容审核与「今日脉冲」夸张润色（默认模型 qwen3:0.6b）

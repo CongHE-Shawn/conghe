@@ -1,0 +1,9 @@
+{
+  "slug": "feed",
+  "name": "RSS 订阅",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "通过插件路由 /feed 输出全站 RSS 2.0 订阅源。",
+  "builtin": true,
+  "default_enabled": true
+}

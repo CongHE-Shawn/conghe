@@ -1,0 +1,9 @@
+{
+  "slug": "sidebar_hot",
+  "name": "侧栏热门文章",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "在侧栏输出按阅读量排序的热门文章榜单。",
+  "builtin": true,
+  "default_enabled": true
+}

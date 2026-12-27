@@ -1,0 +1,9 @@
+{
+  "slug": "share_bar",
+  "name": "分享与复制链接",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "在文章底部加入复制链接、分享到系统能力，方便把好文章传给朋友。",
+  "builtin": true,
+  "default_enabled": true
+}

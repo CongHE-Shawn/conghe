@@ -1,0 +1,5 @@
+/* 晴空 · 默认白色 X 风格主题（无渐变、细线、留白） */
+body { background: var(--bg); }
+.card, .x-panel, .x-feed, .x-center { background: var(--panel-solid); }
+::selection { background: rgba(29, 155, 240, .22); }
+.x-post:hover { background: #f7f9f9; }

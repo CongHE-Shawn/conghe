@@ -1,0 +1,23 @@
+config.json
+data/
+logs/
+uploads/
+vendor/
+__pycache__/
+*.pyc
+preview/
+
+# 保留今日脉冲首份演示快照（历史与锁文件不入库）
+!pulse/data/
+pulse/data/history/
+pulse/data/refresh.lock
+pulse/logs/
+__pycache__/
+backups/
+
+pulse/data/read_cache/
+pulse/data/content_cache/
+
+.state/
+# 本机 DDNS / 发现地址凭据（只提交 ddns.example.json）
+deploy/ddns.json

@@ -1,0 +1,9 @@
+{
+  "slug": "code_highlight",
+  "name": "代码块增强",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "为 Markdown 代码块提供高对比样式与一键复制按钮。",
+  "builtin": true,
+  "default_enabled": true
+}

@@ -1,0 +1,8 @@
+{
+  "discovery_provider": "github",
+  "github_repo": "your-name/conghe",
+  "github_path": "server-address.json",
+  "github_branch": "main",
+  "github_token": "github_pat_xxx",
+  "public_url": ""
+}

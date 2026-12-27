@@ -1,0 +1,5 @@
+/* 霓虹夜行 */
+body { background: radial-gradient(ellipse 70% 55% at 10% -10%, rgba(255,92,220,.20), transparent 60%), radial-gradient(ellipse 60% 45% at 95% 10%, rgba(85,247,255,.14), transparent 65%), var(--bg); }
+.card { box-shadow: 0 0 0 1px rgba(255,92,220,.08), 0 14px 40px rgba(0,0,0,.4); }
+.site-header { background: linear-gradient(180deg, rgba(19,6,38,.95), rgba(19,6,38,.75)); }
+.brand { text-shadow: 0 0 22px rgba(255,92,220,.5); }

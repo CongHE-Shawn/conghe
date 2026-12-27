@@ -1,0 +1,15 @@
+{
+  "platform": "desktop",
+  "version_code": 2,
+  "version_name": "1.1.0",
+  "file": "CongheDesktop.jar",
+  "url": "/downloads/CongheDesktop.jar",
+  "sha256": "7526263af040d473ccb10725f3fefd33a12803941da4d72802241a37d07ed3e9",
+  "size": 39488,
+  "notes": "- 抛弃 Tailscale：默认服务器改为 NAS 公网 IPv6 直连\n- 连接失败时自动从 GitHub 发现文件读取最新服务器地址并重试\n- 保留自动更新（后台下载、SHA-256 校验、自动替换重启）",
+  "published_at": "2026-12-27 12:59:21",
+  "zip_url": "/downloads/CongheDesktop-v1.1.0-windows.zip",
+  "jar_url": "/downloads/CongheDesktop.jar",
+  "alt_url": "/downloads/CongheDesktop-v1.1.0-windows.zip",
+  "alt_label": "下载 Windows 压缩包"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "deepspace", "name": "深空电台", "version": "1.0.0", "author": "琮盉官方", "description": "默认主题：深蓝玻璃拟态、青色霓虹与扫描线，像一块来自未来的情报屏。",
+  "home_layout": "magazine",
+  "colors": {
+    "--bg": "#050912", "--bg2": "#0a1324", "--panel": "rgba(10,20,36,.82)", "--panel-solid": "#0b1628",
+    "--line": "rgba(104,190,255,.16)", "--text": "#eaf5ff", "--muted": "#90a9c2", "--dim": "#5f7892",
+    "--accent": "#42e8ff", "--accent-2": "#b8ff5c", "--accent-3": "#b794ff",
+    "--danger": "#ff6b7d", "--ok": "#7dffb2", "--radius": "18px"
+  }
+}

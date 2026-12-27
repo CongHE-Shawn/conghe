@@ -1,0 +1,16 @@
+{
+  "host": "0.0.0.0",
+  "port": 8899,
+  "db": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "root",
+    "password": "YOUR_MYSQL_PASSWORD",
+    "database": "conghe",
+    "charset": "utf8mb4"
+  },
+  "ollama_url": "http://127.0.0.1:11434",
+  "ollama_model": "huihui_ai/qwen3-abliterated:0.6b",
+  "pulse_dir": "../today-pulse",
+  "secret_key": "change-this-in-production"
+}

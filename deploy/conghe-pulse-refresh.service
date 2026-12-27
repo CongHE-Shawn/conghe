@@ -1,0 +1,13 @@
+[Unit]
+Description=Conghe Today Pulse - refresh intelligence snapshot from the open web + Ollama
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/vol1/1000/conghe/server/pulse
+ExecStart=/usr/bin/python3 /vol1/1000/conghe/server/pulse/refresh.py --trigger timer --quiet
+Environment=PYTHONUNBUFFERED=1
+Environment=OLLAMA_URL=http://127.0.0.1:11434
+Environment=OLLAMA_MODEL=huihui_ai/qwen3-abliterated:0.6b
+TimeoutStartSec=900

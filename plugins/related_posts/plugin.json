@@ -1,0 +1,9 @@
+{
+  "slug": "related_posts",
+  "name": "相关阅读",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "根据文章分类和标签，在文末自动推荐 4 篇相关文章。",
+  "builtin": true,
+  "default_enabled": true
+}

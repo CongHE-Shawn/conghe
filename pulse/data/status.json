@@ -1,0 +1,14 @@
+{
+  "state": "idle",
+  "stage": "完成",
+  "progress": 100,
+  "message": "今日脉冲已刷新，情报面板就绪",
+  "updated_at": "2026-12-27T12:31:21+08:00",
+  "trigger": "timer",
+  "started_at": "2026-12-27T12:30:15+08:00",
+  "finished_at": "2026-12-27T12:31:21+08:00",
+  "snapshot_date": "2026-12-27",
+  "elapsed_sec": 65.3,
+  "articles": 124,
+  "ollama_ok": true
+}

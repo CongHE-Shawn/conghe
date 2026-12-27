@@ -1,0 +1,10 @@
+{
+  "slug": "clean", "name": "晴空", "version": "2.1.0", "author": "琮盉官方", "description": "默认白色 X 风格主题：纯白底、#eff3f4 细线、#0f1419 文字、#1d9bf0 蓝，不用渐变。",
+  "home_layout": "social",
+  "colors": {
+    "--bg": "#ffffff", "--bg2": "#f7f9f9", "--panel": "#ffffff", "--panel-solid": "#ffffff",
+    "--line": "#eff3f4", "--text": "#0f1419", "--muted": "#536471", "--dim": "#8b98a5",
+    "--accent": "#1d9bf0", "--accent-2": "#00ba7c", "--accent-3": "#7856ff",
+    "--danger": "#f4212e", "--ok": "#00ba7c", "--radius": "16px"
+  }
+}

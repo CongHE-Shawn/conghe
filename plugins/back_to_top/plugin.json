@@ -1,0 +1,9 @@
+{
+  "slug": "back_to_top",
+  "name": "回到顶部",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "右下角悬浮返回顶部按钮，长文阅读更顺手。",
+  "builtin": true,
+  "default_enabled": true
+}

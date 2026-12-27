@@ -1,0 +1,4 @@
+/* 深空电台 */
+body { background: radial-gradient(ellipse 90% 55% at 8% -5%, rgba(34,130,178,.22), transparent 60%), radial-gradient(ellipse 55% 40% at 95% 0%, rgba(111,81,214,.15), transparent 65%), var(--bg); }
+.site-header { background: linear-gradient(180deg, rgba(6,12,24,.92), rgba(6,12,24,.72)); }
+.card { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }

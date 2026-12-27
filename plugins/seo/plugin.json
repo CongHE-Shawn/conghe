@@ -1,0 +1,9 @@
+{
+  "slug": "seo",
+  "name": "SEO 元标签",
+  "version": "1.0.0",
+  "author": "琮盉官方",
+  "description": "自动输出 description、keywords、canonical 与 Open Graph / Twitter 卡片，让每篇文章更容易被搜索引擎和社交平台识别。",
+  "builtin": true,
+  "default_enabled": true
+}

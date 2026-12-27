@@ -1,0 +1,11 @@
+[Unit]
+Description=Conghe Today Pulse refresh schedule (06:30 / 12:30 / 18:30 Asia/Shanghai)
+
+[Timer]
+OnCalendar=*-*-* 06,12,18:30:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=45
+Unit=conghe-pulse-refresh.service
+
+[Install]
+WantedBy=timers.target

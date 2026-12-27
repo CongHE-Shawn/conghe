@@ -1,0 +1,10 @@
+{
+  "slug": "paper", "name": "纸墨书屋", "version": "1.0.0", "author": "琮盉官方", "description": "暖白纸张与墨色文字，适合长文阅读与安静的写作。",
+  "home_layout": "magazine",
+  "colors": {
+    "--bg": "#f4f1ea", "--bg2": "#e9e3d7", "--panel": "rgba(255,253,248,.92)", "--panel-solid": "#fffdf8",
+    "--line": "rgba(80,60,30,.16)", "--text": "#2a2520", "--muted": "#6f665c", "--dim": "#9a8f82",
+    "--accent": "#b4532a", "--accent-2": "#2f6f5e", "--accent-3": "#6b4fa8",
+    "--danger": "#c0392b", "--ok": "#2e7d4f", "--radius": "14px"
+  }
+}

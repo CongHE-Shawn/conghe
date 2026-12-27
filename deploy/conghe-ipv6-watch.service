@@ -1,0 +1,17 @@
+[Unit]
+Description=Conghe IPv6 address watcher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/vol1/1000/conghe/server
+ExecStart=/usr/bin/python3 /vol1/1000/conghe/server/deploy/conghe-ipv6-watch.py
+Restart=always
+RestartSec=5
+Environment=CONGHE_IPV6_INTERVAL=60
+# 如使用 DDNS（把域名 AAAA 指到本机），取消注释并填上服务商更新 URL，{ipv6} 会被替换为地址：
+# Environment=CONGHE_DDNS_URL=https://example-ddns-provider/update?domain=conghe.example.com&ip={ipv6}
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050912">
+  <meta name="description" content="今日脉冲 Today Pulse —— 每天自动搜罗全网天气、时政、财经、科技、热榜与本地资讯，由本地 Ollama 小模型润色的高科技情报面板。">
+  <title>今日脉冲 · Today Pulse</title>
+  <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="今日脉冲首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/>
+            <circle cx="24" cy="24" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="24" cy="24" r="2" fill="currentColor"/>
+            <path d="M24 24 L39 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="39" cy="12" r="2.6" fill="#b8ff5c"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">今日脉冲 <small>TODAY PULSE</small></span>
+          <span class="brand-sub">FNOS // DAILY INTEL DECK</span>
+        </span>
+      </a>
+
+      <div class="topbar-clock" aria-live="off">
+        <div class="clock-time" id="liveClock">--:--:--</div>
+        <div class="clock-meta">
+          <span id="liveDate">正在校准时间…</span>
+          <span class="sep">/</span>
+          <span id="yearProgressText">年度进度 --</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-chip" id="pipelineChip" title="数据管线状态">
+          <span class="status-dot"></span>
+          <span id="pipelineChipText">数据在线</span>
+        </div>
+        <button class="refresh-btn" id="refreshBtn" type="button" title="立即重新抓取全网信息">
+          <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>刷新情报</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="ticker-bar" aria-label="实时行情与天气速览">
+      <div class="ticker-tag"><span class="live-dot"></span>LIVE</div>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </div>
+
+    <main class="main" id="main">
+      <div class="loading-screen" id="loadingScreen">
+        <div class="radar" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+        <div class="loading-title">正在接入今日情报流</div>
+        <div class="loading-sub" id="loadingSub">数据雷达校准中，请稍候…</div>
+      </div>
+
+      <div id="dashboard" hidden>
+        <section class="hero-grid" aria-label="今日主编简报与天津天气">
+          <article class="panel briefing-panel reveal">
+            <div class="panel-topline">
+              <span class="eyebrow"><i class="eyebrow-mark"></i>AI BRIEFING // 今日主编</span>
+              <span class="ai-badge" id="aiBadge">夸张润色 · QWEN3:0.6B</span>
+            </div>
+            <div class="briefing-date" id="briefingDate">—</div>
+            <h1 class="briefing-headline" id="briefingHeadline">正在生成今日头条…</h1>
+            <p class="briefing-summary" id="briefingSummary"></p>
+            <div class="highlights" id="briefingHighlights"></div>
+            <div class="briefing-foot">
+              <span id="summarySourceNote">—</span>
+              <span id="generatedAt">—</span>
+            </div>
+            <div class="hero-watermark" id="heroWatermark" aria-hidden="true">26</div>
+          </article>
+
+          <article class="panel weather-panel reveal" id="weatherPanel">
+            <div class="panel-topline">
+              <span class="eyebrow"><i class="eyebrow-mark"></i>TIANJIN // 实时天气</span>
+              <span class="weather-updated" id="weatherUpdated"></span>
+            </div>
+            <div class="weather-main">
+              <div class="weather-icon" id="weatherIcon" aria-hidden="true">🌙</div>
+              <div class="weather-temp-wrap">
+                <div class="weather-temp" id="weatherTemp">--°</div>
+                <div class="weather-cond" id="weatherCond">加载中</div>
+              </div>
+              <div class="weather-range">
+                <span id="weatherHigh">最高 --°</span>
+                <span id="weatherLow">最低 --°</span>
+              </div>
+            </div>
+            <div class="weather-facts" id="weatherFacts"></div>
+            <div class="aqi-row" id="aqiRow"></div>
+            <p class="weather-advice" id="weatherAdvice"></p>
+            <div class="mini-label">NEXT HOURS // 逐小时</div>
+            <div class="hourly-strip" id="hourlyStrip"></div>
+            <div class="mini-label">7-DAY OUTLOOK // 一周预报</div>
+            <div class="forecast-row" id="forecastRow"></div>
+          </article>
+        </section>
+
+        <section class="stat-strip reveal" id="statStrip" aria-label="今日数据概览"></section>
+
+        <section class="grid-two top-grid" aria-label="全网热榜与市场快照">
+          <article class="panel hot-panel reveal">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="eyebrow-mark"></i>TRENDING NOW</span>
+                <h2>全网热榜</h2>
+              </div>
+              <div class="hot-tabs" id="hotTabs" role="tablist" aria-label="热榜切换"></div>
+            </div>
+            <div class="hot-list" id="hotList" role="tabpanel"></div>
+            <div class="panel-foot" id="hotFoot"></div>
+          </article>
+
+          <article class="panel market-panel reveal">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="eyebrow-mark"></i>MARKET PULSE</span>
+                <h2>市场快照</h2>
+              </div>
+              <span class="market-note" id="marketNote"></span>
+            </div>
+            <div class="market-groups" id="marketGroups"></div>
+            <div class="subhead"><span>COMMODITIES &amp; CRYPTO</span><span class="subhead-line"></span></div>
+            <div class="asset-row" id="assetRow"></div>
+            <div class="subhead"><span>FX REFERENCE</span><span class="subhead-line"></span></div>
+            <div class="fx-grid" id="fxGrid"></div>
+          </article>
+        </section>
+
+        <section class="section-head reveal">
+          <div>
+            <span class="eyebrow"><i class="eyebrow-mark"></i>INTEL STREAMS</span>
+            <h2>今日情报流</h2>
+          </div>
+          <div class="section-note" id="categoryMetaNote">覆盖 10 大频道 · 持续更新</div>
+        </section>
+        <section class="category-grid" id="categoryGrid" aria-label="分类资讯"></section>
+
+        <section class="grid-two bottom-grid" aria-label="全网情报库与侧栏">
+          <article class="panel all-intel-panel reveal">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow"><i class="eyebrow-mark"></i>ALL INTEL</span>
+                <h2>全网情报库</h2>
+              </div>
+              <div class="intel-count" id="intelCount">—</div>
+            </div>
+            <div class="intel-controls">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input id="intelSearch" type="search" placeholder="搜索标题、摘要或来源…" autocomplete="off" aria-label="搜索情报库">
+                <button id="clearSearch" class="clear-search" type="button" aria-label="清空搜索" hidden>×</button>
+              </div>
+              <div class="filter-chips" id="intelFilters"></div>
+            </div>
+            <div class="intel-list" id="intelList"></div>
+            <div class="intel-more-wrap"><button class="ghost-btn" id="intelMore" type="button" hidden>加载更多情报</button></div>
+          </article>
+
+          <aside class="side-column">
+            <article class="panel quote-panel reveal" id="quotePanel">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <div class="eyebrow"><i class="eyebrow-mark"></i>DAILY VERSE // 每日一句</div>
+              <blockquote id="quoteContent">—</blockquote>
+              <div class="quote-author" id="quoteAuthor">—</div>
+            </article>
+
+            <article class="panel history-panel reveal">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow"><i class="eyebrow-mark"></i>ON THIS DAY</span>
+                  <h2>历史上的今天</h2>
+                </div>
+                <span class="date-stamp" id="historyDate">12·26</span>
+              </div>
+              <div class="timeline" id="historyList"></div>
+            </article>
+
+            <article class="panel source-panel reveal">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow"><i class="eyebrow-mark"></i>DATA PIPELINE</span>
+                  <h2>数据管线</h2>
+                </div>
+                <span class="pipeline-ratio" id="pipelineRatio">—</span>
+              </div>
+              <div class="pipeline-summary" id="pipelineSummary"></div>
+              <div class="source-grid" id="sourceGrid"></div>
+              <div class="pipeline-foot" id="pipelineFoot"></div>
+            </article>
+          </aside>
+        </section>
+
+        <footer class="footer">
+          <div class="footer-left">
+            <span class="footer-brand">今日脉冲 <b>TODAY PULSE</b></span>
+            <span class="footer-sep">·</span>
+            <span>本地 Ollama <code id="footerModel">qwen3:0.6b</code> 润色</span>
+            <span class="footer-sep">·</span>
+            <span>数据每次刷新自动归档</span>
+          </div>
+          <div class="footer-right">
+            <span id="wallpaperCredit">—</span>
+            <span class="footer-sep">·</span>
+            <span>自动刷新 06:30 / 12:30 / 18:30</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="refresh-dock" id="refreshDock" hidden aria-live="polite">
+    <div class="refresh-dock-head">
+      <span class="dock-title"><span class="spinner"></span>正在刷新情报</span>
+      <span class="dock-percent" id="dockPercent">0%</span>
+    </div>
+    <div class="dock-bar"><i id="dockBar"></i></div>
+    <div class="dock-stage" id="dockStage">准备中…</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">今日脉冲需要启用 JavaScript 才能显示实时面板。</div>
+  </noscript>
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>
