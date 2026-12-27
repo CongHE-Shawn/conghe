@@ -25,7 +25,7 @@ DEFAULT_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 
 SCENES = ("bedroom", "living", "door", "kitchen", "desk", "park", "night")
 PROPS = ("bed", "sofa", "tree", "shoes", "slipper", "blanket", "desk", "bowl", "toolbox", "toy", "none")
-CASTS = ("cat", "dog", "both")
+CASTS = ("lead", "helper", "both")
 ACTIONS = ("sit", "knead", "wag", "peek", "shock", "proud")
 MOODS = ("tech", "fresh", "warm", "night", "pink", "calm", "culture")
 
@@ -85,15 +85,13 @@ def _infer_fx(text: str) -> str:
 
 def _infer_speaker(bubble: str, cast: str, idx: int = 0) -> str:
     b = str(bubble or "")
-    if any(k in b for k in ("汪", "狗", "年糕")):
-        return "dog"
-    if any(k in b for k in ("喵", "猫", "橘团")):
-        return "cat"
-    if cast == "dog":
-        return "dog"
-    if cast == "cat":
-        return "cat"
-    return "dog" if idx % 2 else "cat"
+    if cast == "helper":
+        return "helper"
+    if cast == "lead":
+        return "lead"
+    if any(k in b for k in ("汪", "狗", "年糕")) or (idx % 2 == 1):
+        return "helper"
+    return "lead"
 
 
 def _unique_bubble(bubble: str, used: set, cast: str, action: str, idx: int) -> str:
@@ -149,14 +147,14 @@ def _infer_prop(scene: str, text: str) -> str:
 
 def _infer_cast(text: str, idx: int = 0) -> str:
     has_cat = any(k in text for k in ("猫", "橘团", "踩奶", "喵"))
-    has_dog = any(k in text for k in ("狗", "年糕", "汪", "修理工"))
+    has_dog = any(k in text for k in ("狗", "年糕", "汪"))
     if has_cat and has_dog:
         return "both"
     if has_dog:
-        return "dog"
+        return "helper"
     if has_cat:
-        return "cat"
-    return "cat" if idx % 2 == 0 else "both"
+        return "lead"
+    return "lead" if idx % 2 == 0 else "both"
 
 
 def _infer_action(text: str, scene: str, prop: str) -> str:
@@ -185,17 +183,18 @@ def _default_bubble(cast: str, action: str, idx: int) -> str:
     if action == "proud":
         return "哼哼～"
     if action == "wag":
-        return "汪！" if cast == "dog" else "嘿嘿～"
-    return ["喵～", "今天也开心", "汪呜～"][idx % 3] if cast != "dog" else ["汪～", "尾巴停不下", "今天也开心"][idx % 3]
+        return "嘿嘿～"
+    return ["让我看看", "今天也开心", "原来如此"][idx % 3] if cast != "helper" else ["让我想想", "有点意思", "先记下来"][idx % 3]
 
 
 def normalize_spec(raw: dict | None, author_name: str = "AI 作家", fallback_title: str = "", fallback_caption: str = "") -> dict:
     raw = raw if isinstance(raw, dict) else {}
-    title = _clean_text(raw.get("title") or fallback_title or "橘团与年糕的日常", 36)
+    style = raw.get("style") if isinstance(raw.get("style"), dict) else {}
+    title = _clean_text(raw.get("title") or fallback_title or f"{author_name}的小剧场", 36)
     caption = _clean_text(raw.get("caption") or fallback_caption or title, 300)
     mood_raw = str(raw.get("mood") or "").strip().lower()
     mood = mood_raw if mood_raw in MOODS else ("fresh" if "fresh" in mood_raw else "warm")
-    series = _clean_text(raw.get("series") or "橘团 & 年糕的日常", 24)
+    series = _clean_text(raw.get("series") or style.get("series") or f"{author_name}的小剧场", 24)
     scenes_in = raw.get("scenes") if isinstance(raw.get("scenes"), list) else []
     scenes: list[dict] = []
     used_bubbles: set[str] = set()
@@ -217,6 +216,7 @@ def normalize_spec(raw: dict | None, author_name: str = "AI 作家", fallback_ti
         if prop not in PROPS:
             prop = _infer_prop(scene, combo)
         cast = str(it.get("cast") or "").strip().lower()
+        cast = {"cat": "lead", "dog": "helper", "primary": "lead", "secondary": "helper"}.get(cast, cast)
         if cast not in CASTS:
             cast = _infer_cast(combo, len(scenes))
         action = str(it.get("action") or "").strip().lower()
@@ -234,7 +234,8 @@ def normalize_spec(raw: dict | None, author_name: str = "AI 作家", fallback_ti
             if not fx and scene in ("park", "living", "door"):
                 fx = _infer_fx(title)
         speaker = str(it.get("speaker") or "").strip().lower()
-        if speaker not in ("cat", "dog") or (cast == "cat" and speaker == "dog") or (cast == "dog" and speaker == "cat"):
+        speaker = {"cat": "lead", "dog": "helper"}.get(speaker, speaker)
+        if speaker not in ("lead", "helper") or (cast == "lead" and speaker == "helper") or (cast == "helper" and speaker == "lead"):
             speaker = _infer_speaker(bubble, cast, len(scenes))
         try:
             dur = float(it.get("duration") or 3.5)
@@ -248,9 +249,9 @@ def normalize_spec(raw: dict | None, author_name: str = "AI 作家", fallback_ti
         # 从配文/标题里切句子兜底，保证 3–4 个分镜，自动匹配场景与角色
         parts = [p.strip() for p in re.split(r"[。！？!?\n；;]+", caption or title) if p.strip()]
         if not parts:
-            parts = ["它以为床是踩软的", "结果越踩越起劲", "被当场抓包了"]
+            parts = ["先别急着下结论", "事情好像有点不对", "原来是这样"]
         while len(parts) < 3:
-            parts.append(["把这一刻记下来", "小剧场下一集见", "今天也很治愈"][len(parts) % 3])
+            parts.append(["把这一刻记下来", "小剧场下一集见", "今天也有新发现"][len(parts) % 3])
         scenes = []
         for i, p in enumerate(parts[:4]):
             text = _clean_text(p, 15)
@@ -266,9 +267,9 @@ def normalize_spec(raw: dict | None, author_name: str = "AI 作家", fallback_ti
     while len(scenes) < 3:
         prev = scenes[-1]
         scenes.append({"text": "把这一刻记下来", "sub": title,
-                       "bubble": _unique_bubble("喵～", used_bubbles, prev["cast"], "sit", len(scenes)),
+                       "bubble": _unique_bubble("……", used_bubbles, prev["cast"], "sit", len(scenes)),
                        "scene": prev["scene"], "prop": prev["prop"], "cast": prev["cast"], "action": "sit",
-                       "speaker": _infer_speaker("喵～", prev["cast"], len(scenes)),
+                       "speaker": _infer_speaker("……", prev["cast"], len(scenes)),
                        "fx": prev.get("fx") or "", "wet": False, "duration": 3.2})
     total = sum(float(x["duration"]) for x in scenes)
     if total > 24.0:
@@ -276,7 +277,7 @@ def normalize_spec(raw: dict | None, author_name: str = "AI 作家", fallback_ti
         for x in scenes:
             x["duration"] = max(2.8, round(float(x["duration"]) * scale, 2))
     return {"title": title, "caption": caption, "mood": mood, "author": _clean_text(author_name, 20),
-            "series": series, "scenes": scenes}
+            "series": series, "style": style, "scenes": scenes}
 
 
 # ====================================================================== 每次生成的专属渲染代码
@@ -295,10 +296,18 @@ OUT = Path(sys.argv[1]).resolve()
 WORK = Path(__file__).resolve().parent
 
 FONT = "Noto Sans CJK SC"
-INK = (0.285, 0.165, 0.090)          # 深棕描边
-INK_SOFT = (0.42, 0.27, 0.17)
-CREAM = (1.0, 0.965, 0.88)
-YELLOW = (1.0, 0.86, 0.36)
+STYLE = SPEC.get("style") if isinstance(SPEC.get("style"), dict) else {}
+
+def _rgb(v, fallback):
+    try:
+        return (float(v[0]), float(v[1]), float(v[2]))
+    except Exception:
+        return fallback
+
+INK = _rgb(STYLE.get("ink"), (0.285, 0.165, 0.090))          # 深色描边（随作家风格变化）
+INK_SOFT = (INK[0] + 0.12, INK[1] + 0.10, INK[2] + 0.08)
+CREAM = _rgb(STYLE.get("paper"), (1.0, 0.965, 0.88))
+YELLOW = _rgb(STYLE.get("highlight"), (1.0, 0.86, 0.36))
 ORANGE = (0.957, 0.620, 0.267)
 ORANGE_D = (0.80, 0.42, 0.14)
 DOG_BODY = (0.98, 0.87, 0.68)
@@ -308,6 +317,8 @@ WHITE = (1.0, 0.99, 0.97)
 RED = (0.92, 0.34, 0.34)
 GREEN = (0.33, 0.64, 0.42)
 TAU = (0.90, 0.72, 0.47)
+LEAD_CHAR = STYLE.get("lead") if isinstance(STYLE.get("lead"), dict) else {"kind": "cat", "name": "橘团"}
+HELPER_CHAR = STYLE.get("helper") if isinstance(STYLE.get("helper"), dict) else {"kind": "dog", "name": "年糕"}
 
 # ---------------------------------------------------------------- basic paint helpers
 def C(rgb, a=1.0):
@@ -944,6 +955,150 @@ def draw_dog(ctx, cx, base_y, scale, t, mood, action, seed=1.0):
     _muzzle_mouth(ctx, 0, -201, mood, is_dog=True)
     ctx.restore()
 
+def draw_robot(ctx, cx, base_y, scale, t, mood, action, seed=0.0, body=(0.55, 0.80, 0.95), accent=(0.22, 0.52, 0.78)):
+    ctx.save()
+    bob = math.sin(t * 2.4 + seed) * 3
+    tx, rot = 0.0, 0.0
+    if action == "shock":
+        bob -= abs(math.sin(t * 9.5 + seed)) * 20
+        tx = math.sin(t * 42 + seed) * 6
+    elif action == "peek":
+        tx = math.sin(t * 1.9 + seed) * 10
+        rot = math.sin(t * 2.2 + seed) * 0.035
+    elif action == "proud":
+        bob -= abs(math.sin(t * 3.6 + seed)) * 7
+    elif action == "wag":
+        bob -= abs(math.sin(t * 6.5 + seed)) * 8
+    ctx.translate(cx + tx, base_y + bob)
+    ctx.rotate(rot); ctx.scale(scale, scale)
+    # 天线
+    stroke_line(ctx, [(0, -286), (0, -356)], accent, 8)
+    ell(ctx, 0, -366, 15, 15, fill=YELLOW, stroke=INK, lw=6)
+    # 轮子/脚
+    for px in (-46, 46):
+        ell(ctx, px, -18, 34, 28, fill=accent, stroke=INK, lw=8)
+        ell(ctx, px, -18, 13, 11, fill=CREAM, stroke=INK, lw=4)
+    # 方盒子身体
+    rrect(ctx, -82, -284, 164, 210, 32, fill=body, stroke=INK, lw=9)
+    rrect(ctx, -105, -246, 30, 112, 15, fill=accent, stroke=INK, lw=8)
+    rrect(ctx, 75, -246, 30, 112, 15, fill=accent, stroke=INK, lw=8)
+    # 屏幕脸
+    rrect(ctx, -56, -254, 112, 92, 18, fill=CREAM, stroke=INK, lw=7)
+    blink = _blink(t, seed, 3.0)
+    if blink: 
+        stroke_line(ctx, [(-34, -210), (-16, -210)], INK, 5)
+        stroke_line(ctx, [(16, -210), (34, -210)], INK, 5)
+    else:
+        ell(ctx, -25, -210, 10, 13, fill=INK, stroke=None, lw=0)
+        ell(ctx, 25, -210, 10, 13, fill=INK, stroke=None, lw=0)
+    if mood == "shock":
+        ell(ctx, 0, -182, 10, 13, fill=INK, stroke=None, lw=0)
+    elif mood in ("happy", "proud", "wag"):
+        curve(ctx, [(-15, -184), (-6, -170), (6, -170), (15, -184)], INK, 5)
+    else:
+        stroke_line(ctx, [(-12, -180), (12, -180)], INK, 5)
+    # 胸口指示灯
+    ell(ctx, 0, -112, 12, 12, fill=GREEN if mood != "shock" else RED, stroke=INK, lw=4)
+    rrect(ctx, -48, -82, 96, 22, 8, fill=body, stroke=INK, lw=5)
+    ctx.restore()
+
+def draw_owl(ctx, cx, base_y, scale, t, mood, action, seed=0.0, body=(0.72, 0.55, 0.40), accent=(0.48, 0.32, 0.20)):
+    ctx.save()
+    bob = math.sin(t * 2.3 + seed) * 4
+    tx, rot = 0.0, 0.0
+    if action == "shock":
+        bob -= abs(math.sin(t * 9.5 + seed)) * 18
+        tx = math.sin(t * 42 + seed) * 5
+    elif action == "peek":
+        tx = math.sin(t * 1.9 + seed) * 8
+        rot = math.sin(t * 2.2 + seed) * 0.035
+    elif action == "proud":
+        bob -= abs(math.sin(t * 3.6 + seed)) * 7
+    ctx.translate(cx + tx, base_y + bob)
+    ctx.rotate(rot); ctx.scale(scale, scale)
+    # 脚
+    for px in (-38, 38):
+        for k in (-12, 0, 12):
+            stroke_line(ctx, [(px + k, -8), (px + k, 14)], YELLOW, 8)
+    # 身体
+    ell(ctx, 0, -125, 102, 132, fill=body, stroke=INK, lw=9)
+    ell(ctx, 0, -104, 58, 86, fill=CREAM, stroke=None, lw=0)
+    # 翅膀
+    for sgn in (-1, 1):
+        ctx.save(); ctx.translate(sgn * 92, -136); ctx.rotate(sgn * 0.12)
+        ell(ctx, 0, 0, 28, 82, fill=accent, stroke=INK, lw=8)
+        ctx.restore()
+    # 耳羽
+    poly(ctx, [(-88, -330), (-112, -392), (-45, -362)], fill=body, stroke=INK, lw=8)
+    poly(ctx, [(88, -330), (112, -392), (45, -362)], fill=body, stroke=INK, lw=8)
+    # 头
+    ell(ctx, 0, -280, 106, 92, fill=body, stroke=INK, lw=9)
+    # 大眼睛 / 眼镜
+    blink = _blink(t, seed + 0.5, 3.2)
+    for sgn in (-1, 1):
+        ell(ctx, sgn * 38, -292, 38, 38, fill=CREAM, stroke=INK, lw=7)
+        if blink:
+            stroke_line(ctx, [(sgn * 38 - 16, -292), (sgn * 38 + 16, -292)], INK, 5)
+        else:
+            ell(ctx, sgn * 38, -292, 13, 15, fill=INK, stroke=None, lw=0)
+            ell(ctx, sgn * 34, -297, 4, 4, fill=WHITE, stroke=None, lw=0)
+        ell(ctx, sgn * 38, -292, 46, 44, fill=None, stroke=accent, lw=5, alpha=0.85)
+    stroke_line(ctx, [(-12, -292), (12, -292)], accent, 5)
+    # 喙
+    poly(ctx, [(-14, -264), (14, -264), (0, -236)], fill=YELLOW, stroke=INK, lw=5)
+    # 腮红
+    ell(ctx, -74, -262, 15, 10, fill=PINK, stroke=None, lw=0, alpha=0.5)
+    ell(ctx, 74, -262, 15, 10, fill=PINK, stroke=None, lw=0, alpha=0.5)
+    ctx.restore()
+
+def draw_fox(ctx, cx, base_y, scale, t, mood, action, seed=0.0, body=(0.93, 0.45, 0.24), accent=(0.66, 0.24, 0.12)):
+    ctx.save()
+    bob = math.sin(t * 2.5 + seed) * 4
+    tx, rot = 0.0, 0.0
+    if action == "shock":
+        bob -= abs(math.sin(t * 9.5 + seed)) * 20
+        tx = math.sin(t * 42 + seed) * 6
+    elif action == "peek":
+        tx = math.sin(t * 1.9 + seed) * 10
+        rot = math.sin(t * 2.2 + seed) * 0.035
+    elif action == "proud":
+        bob -= abs(math.sin(t * 3.6 + seed)) * 7
+    elif action == "wag":
+        bob -= abs(math.sin(t * 6.5 + seed)) * 8
+    ctx.translate(cx + tx, base_y + bob)
+    ctx.rotate(rot); ctx.scale(scale, scale)
+    # 大尾巴
+    tail = math.sin(t * (5 if action == "wag" else 2.4) + seed) * (0.35 if action == "wag" else 0.18)
+    ctx.save(); ctx.translate(54, -96); ctx.rotate(tail)
+    curve(ctx, [(0, 0), (78, -8), (124, -76), (92, -154)], body, 30, outline=INK, outline_lw=17)
+    curve(ctx, [(103, -120), (104, -142), (88, -152), (78, -140)], CREAM, 16, alpha=0.95)
+    ctx.restore()
+    # 身体
+    ell(ctx, 0, -98, 90, 108, fill=body, stroke=INK, lw=9)
+    ell(ctx, 0, -76, 54, 72, fill=CREAM, stroke=None, lw=0)
+    # 脚
+    for px in (-42, 42):
+        ell(ctx, px, -10, 36, 22, fill=accent, stroke=INK, lw=8)
+    # 尖耳朵
+    poly(ctx, [(-94, -312), (-112, -412), (-30, -356)], fill=body, stroke=INK, lw=9)
+    poly(ctx, [(94, -312), (112, -412), (30, -356)], fill=body, stroke=INK, lw=9)
+    poly(ctx, [(-90, -328), (-101, -386), (-54, -354)], fill=CREAM, stroke=None, lw=0)
+    poly(ctx, [(90, -328), (101, -386), (54, -354)], fill=CREAM, stroke=None, lw=0)
+    # 头
+    ell(ctx, 0, -256, 112, 100, fill=body, stroke=INK, lw=10)
+    # 白脸颊
+    ell(ctx, 0, -214, 70, 54, fill=CREAM, stroke=None, lw=0)
+    ell(ctx, -48, -218, 38, 34, fill=CREAM, stroke=None, lw=0)
+    ell(ctx, 48, -218, 38, 34, fill=CREAM, stroke=None, lw=0)
+    # 眼睛
+    blink = _blink(t, seed + 0.3, 3.0)
+    _eye(ctx, -42, -274, mood, blink, side=-1)
+    _eye(ctx, 42, -274, mood, blink, side=1)
+    # 鼻子嘴巴
+    _muzzle_mouth(ctx, 0, -228, mood, is_dog=False)
+    ell(ctx, 0, -244, 8, 6, fill=INK, stroke=None, lw=0)
+    ctx.restore()
+
 def draw_shadow(ctx, x, y, rx, ry=24):
     ell(ctx, x, y, rx, ry, fill=INK, stroke=None, lw=0, alpha=0.17)
 
@@ -1146,35 +1301,51 @@ def draw_scene(ctx, scene, t, idx, total, dur):
     if fx == "rain" and bg == "living":
         draw_window_rain(ctx, t)
 
-    # 角色定位
+    # 角色定位（lead/helper 按作家风格绘制不同角色）
     on_bed = prop == "bed" and bg == "bedroom"
     base_y = 706 if on_bed else 774
-    if on_bed and cast == "cat":
-        chars = [("cat", 232, 0.88, 0.0)]
+    if on_bed and cast == "lead":
+        chars = [("lead", 232, 0.88, 0.0)]
     elif cast == "both":
-        chars = [("cat", 165, 0.84, 0.0), ("dog", 375, 0.82, 1.3)]
-    elif cast == "dog":
-        chars = [("dog", 275, 0.98, 1.3)]
+        chars = [("lead", 165, 0.84, 0.0), ("helper", 375, 0.82, 1.3)]
+    elif cast == "helper":
+        chars = [("helper", 275, 0.98, 1.3)]
     else:
-        chars = [("cat", 275, 0.98, 0.0)]
+        chars = [("lead", 275, 0.98, 0.0)]
+
+    def _char_def(role):
+        return LEAD_CHAR if role == "lead" else HELPER_CHAR
 
     # 说话角色与头顶位置（气泡尾巴指向角色）
     sp = chars[0]
-    if len(chars) > 1 and speaker == "dog" and chars[1][0] == "dog":
+    if len(chars) > 1 and speaker == "helper" and chars[1][0] == "helper":
         sp = chars[1]
-    elif speaker == "dog" and chars[0][0] == "dog":
+    elif speaker == "helper" and chars[0][0] == "helper":
         sp = chars[0]
-    elif not speaker and len(chars) > 1 and ("汪" in bubble or "狗" in bubble or "年糕" in bubble):
-        sp = chars[1]
+    sp_kind = _char_def(sp[0]).get("kind") or ("cat" if sp[0] == "lead" else "dog")
     speaker_x = sp[1]
-    speaker_head_y = base_y - (296 if sp[0] == "cat" else 276) * sp[2]
+    speaker_head_y = base_y - (296 if sp_kind in ("cat", "dog") else 292) * sp[2]
 
-    for kind, x, sc, seed in chars:
+    for role, x, sc, seed in chars:
+        cd = _char_def(role)
+        kind = cd.get("kind") or ("cat" if role == "lead" else "dog")
+        default_body = ORANGE if kind == "cat" else (DOG_BODY if kind == "dog" else (0.55, 0.80, 0.95))
+        default_accent = ORANGE_D if kind == "cat" else (DOG_EAR if kind == "dog" else (0.22, 0.52, 0.78))
+        body = _rgb(cd.get("body"), default_body)
+        accent = _rgb(cd.get("accent"), default_accent)
         draw_shadow(ctx, x, base_y + 8, 88 * sc, 20 * sc)
         if kind == "cat":
             draw_cat(ctx, x, base_y, sc, t, mood, action, seed)
-        else:
+        elif kind == "dog":
             draw_dog(ctx, x, base_y, sc, t, mood if action != "knead" else "happy", action if action != "knead" else "wag", seed)
+        elif kind == "robot":
+            draw_robot(ctx, x, base_y, sc, t, mood, action, seed, body, accent)
+        elif kind == "owl":
+            draw_owl(ctx, x, base_y, sc, t, mood, action, seed, body, accent)
+        elif kind == "fox":
+            draw_fox(ctx, x, base_y, sc, t, mood, action, seed, body, accent)
+        else:
+            draw_cat(ctx, x, base_y, sc, t, mood, action, seed)
         if action == "knead" and kind == "cat":
             # 踩奶小动作提示
             for k in range(3):
@@ -1196,10 +1367,12 @@ def draw_scene(ctx, scene, t, idx, total, dur):
     draw_sparkles(ctx, t, action, idx)
     ctx.restore()
 
-    # 顶部系列标签
-    rrect(ctx, 26, 28, 186, 34, 17, fill=INK, stroke=None, lw=0, alpha=0.92)
-    paw(ctx, 46, 45, 7, color=CREAM, alpha=0.95)
-    draw_text(ctx, SPEC.get("series") or "橘团 & 年糕的日常", 64, 51, 16, fill=CREAM, stroke=None, lw=0, align="left")
+    # 顶部系列标签（按系列名自适应宽度）
+    label_text = SPEC.get("series") or (LEAD_CHAR.get("name") or "主角") + "的小剧场"
+    label_w = min(W - 44, max(170, text_ext(ctx, label_text, 16, True).width + 78))
+    rrect(ctx, 24, 28, label_w, 34, 17, fill=INK, stroke=None, lw=0, alpha=0.92)
+    star(ctx, 45, 45, 7, fill=CREAM, stroke=None, lw=0, rot=0.2)
+    draw_text(ctx, label_text, 64, 51, 16, fill=CREAM, stroke=None, lw=0, align="left")
 
     # 顶部大字标题（带粗描边，轻弹入；9 字内单行，长标题均分两行避免孤字）
     if len(text) <= 6:
