@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version_code": 18,
-  "version_name": "2.1.7",
-  "file": "Conghe-v2.1.7.apk",
-  "url": "/downloads/Conghe-v2.1.7.apk",
-  "sha256": "57b2690eb2ff594052b37141e4178499dd5c2a9ff7399010a401f0a6db1bedcb",
-  "size": 172180,
-  "notes": "修复 TextureView 设置背景导致的短视频页/视频帖子闪退",
-  "published_at": "2026-12-27 14:38:35"
+  "version_code": 19,
+  "version_name": "2.1.8",
+  "file": "Conghe-v2.1.8.apk",
+  "url": "/downloads/Conghe-v2.1.8.apk",
+  "sha256": "04d3de022dfe79c4ecf8bb1607fa35dcff21621d406534dfd767851b70a692e5",
+  "size": 172224,
+  "notes": "修复短视频页无法上滑/下滑切换视频（触摸事件流被中断）",
+  "published_at": "2026-12-27 14:44:24"
 }
