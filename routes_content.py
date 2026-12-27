@@ -285,10 +285,6 @@ class ContentRoutes:
                     target.unlink()
             except OSError:
                 pass
-        if post.get("cover"):
-            media.remove_upload(post["cover"], "covers")
-        if post.get("media_url"):
-            media.remove_upload(post["media_url"], "media")
         try:
             db.execute("DELETE FROM poll_votes WHERE post_id=%s", (pid,))
         except Exception:
@@ -304,6 +300,11 @@ class ContentRoutes:
         db.execute("DELETE FROM post_tags WHERE post_id=%s", (pid,))
         db.execute("DELETE FROM attachments WHERE post_id=%s", (pid,))
         db.execute("DELETE FROM posts WHERE id=%s", (pid,))
+        # 先删除数据库行再清理文件：若文件被其他帖子共享引用，remove_upload 会自动保留
+        if post.get("cover"):
+            media.remove_upload(post["cover"], "covers")
+        if post.get("media_url"):
+            media.remove_upload(post["media_url"], "media")
         post_cache = getattr(self, "_post_cache_clear", None)
         return post
 
