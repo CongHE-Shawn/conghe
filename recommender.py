@@ -342,6 +342,7 @@ def recommend(uid: int, page: int, per: int, post_select: str, record: bool = Tr
     if not rows:
         return [], False, {"algorithm": ALGO_VERSION, "candidates": 0}
 
+    viewed_pinned = viewed_pinned_ids(uid) if uid else set()
     profile = _build_profile(uid, now) if uid else {
         "authors": {}, "categories": {}, "tags": {}, "tokens": {}, "following": set(), "fof": {},
         "cf": {}, "interacted": {}, "impressions": {}, "history_count": 0,
@@ -407,7 +408,10 @@ def recommend(uid: int, page: int, per: int, post_select: str, record: bool = Tr
         cold = 0.0
         if age_h <= 6.0 and int(p.get("views") or 0) < 30:
             cold = W_COLD_START * (1.0 - age_h / 6.0) * (0.5 + 0.5 * _explore_noise(uid or 0, pid))
-        pinned = W_PINNED if int(p.get("is_pinned") or 0) else 0.0
+        pinned = W_PINNED if (int(p.get("is_pinned") or 0) and pid not in viewed_pinned) else 0.0
+        if pid in viewed_pinned:
+            # 用户已经查看过这条全站置顶帖：不再在其信息流中置顶，也不再显示置顶标记
+            p["is_pinned"] = 0
 
         # ---- 负反馈 / 曝光抑制 / AI 刷屏抑制
         penalty = 0.0
@@ -506,11 +510,37 @@ def recommend(uid: int, page: int, per: int, post_select: str, record: bool = Tr
         "candidates": len(rows),
         "ranked": len(ordered),
         "history": profile.get("history_count", 0),
+        "viewed_pinned": len(viewed_pinned),
         "page": page,
         "has_history": has_history,
         "top_reasons": [{"post_id": pid, **reasons.get(pid, {})} for pid in page_ids[:3]],
     }
     return posts, has_more, meta
+
+
+def viewed_pinned_ids(uid: int) -> set[int]:
+    """返回该用户已经查看过、不再需要置顶的全站置顶帖 id 集合。"""
+    if not uid:
+        return set()
+    try:
+        rows = db.query("SELECT post_id FROM pinned_views WHERE user_id=%s", (int(uid),))
+        return {int(r["post_id"]) for r in rows}
+    except Exception:
+        return set()
+
+
+def mark_pinned_viewed(uid: int, post_id: int) -> None:
+    """用户打开某条全站置顶帖后记录一次，之后该帖只在该用户信息流里取消置顶。"""
+    if not uid or not post_id:
+        return
+    try:
+        db.execute(
+            "INSERT IGNORE INTO pinned_views (user_id, post_id) SELECT %s, id FROM posts WHERE id=%s AND is_pinned=1",
+            (int(uid), int(post_id)),
+        )
+        PROFILE_CACHE.pop(int(uid), None)
+    except Exception:
+        pass
 
 
 def invalidate(uid: int = 0) -> None:

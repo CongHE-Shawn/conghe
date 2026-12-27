@@ -1249,6 +1249,8 @@ class SocialRoutes:
         if is_published:
             db.execute("UPDATE posts SET views=views+1 WHERE id=%s", (post["id"],))
             post["views"] = int(post.get("views") or 0) + 1
+            if self.user:
+                recommender.mark_pinned_viewed(int(self.user["id"]), int(post.get("id") or 0))
         tags = db.query(
             "SELECT t.* FROM tags t JOIN post_tags pt ON pt.tag_id=t.id WHERE pt.post_id=%s ORDER BY t.id ASC",
             (post["id"],),

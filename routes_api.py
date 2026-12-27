@@ -410,6 +410,12 @@ class APIRoutes:
             q = db.one("SELECT p.*, u.username AS author_username, u.display_name AS author_name, u.avatar AS author_avatar FROM posts p JOIN users u ON u.id=p.user_id WHERE p.id=%s", (row["quote_post_id"],))
             if q:
                 quote = _post_dict(q, base, self.user, reveal=verified)
+        if uid:
+            try:
+                import recommender
+                recommender.mark_pinned_viewed(uid, int(row.get("id") or 0))
+            except Exception:
+                pass
         self._api_ok({"post": _post_dict(row, base, self.user, reveal=True), "comments": c_list, "quote": quote})
 
     def _api_user_profile(self, username: str) -> None:
