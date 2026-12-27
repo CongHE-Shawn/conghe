@@ -1,11 +1,11 @@
 {
   "platform": "android",
-  "version_code": 13,
-  "version_name": "2.1.2",
-  "file": "Conghe-v2.1.2.apk",
-  "url": "/downloads/Conghe-v2.1.2.apk",
-  "sha256": "6c92acab9f59fa956313b5a4a02741f9f785b0b5c24b3cc372ae00c2599bf3ff",
-  "size": 166180,
-  "notes": "- 修复更新完成后仍反复弹出安装器的严重 BUG\n- 仅在已下载安装包的版本号严格高于当前版本时才拉起安装；安装完成或已是最新版会自动删除残留安装包\n- 同一版本只自动提示安装一次，不再每次回到前台就弹安装\n- 自动发现走 GitHub Contents API，IPv6 地址变化后及时同步",
-  "published_at": "2026-12-27 13:20:14"
+  "version_code": 14,
+  "version_name": "2.1.3",
+  "file": "Conghe-v2.1.3.apk",
+  "url": "/downloads/Conghe-v2.1.3.apk",
+  "sha256": "245296dc5fa18a57f159ff38daf0ce45f492c588406119426b28ed24ca719866",
+  "size": 168756,
+  "notes": "- 修复手机端短视频无法播放 / 黑屏：先用 HttpURLConnection 缓存视频到本地再由 VideoView 播放，绕开安卓原生播放器对 IPv6 地址和 HTTP 的兼容问题\n- 短视频显示缓存进度、失败可点击重试，并自动预取下一个视频\n- 保留 v2.1.2 的更新防循环修复与 GitHub Contents API 地址发现",
+  "published_at": "2026-12-27 13:42:40"
 }

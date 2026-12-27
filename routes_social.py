@@ -28,6 +28,7 @@ import moderation
 import moderation_flow
 import plugins
 import realname
+import recommender
 import social_extra
 import social_ui
 import webui
@@ -367,15 +368,13 @@ class SocialRoutes:
                 (*allowed,),
             )
         else:
-            main_rows = db.query(
-                POST_SELECT + "WHERE p.status='published' "
-                              "ORDER BY p.is_pinned DESC, COALESCE(p.published_at, p.created_at) DESC, p.id DESC LIMIT 120",
-                (uid, uid, uid),
-            )
-            rep_rows = db.query(
-                "SELECT r.post_id, r.user_id AS reposter_id, r.created_at AS reposted_at FROM reposts r "
-                "JOIN posts p ON p.id=r.post_id WHERE p.status='published' ORDER BY r.created_at DESC LIMIT 16",
-            )
+            # 为你推荐：个性化多路推荐算法（内容画像 + 社交 + 协同过滤 + 质量 + 时效 + 多样性重排）
+            posts, has_more, meta = recommender.recommend(uid, page, per, POST_SELECT, record=bool(uid))
+            self._last_rec_meta = meta
+            merged_rec = [{"type": "post", "post": p,
+                           "time": str(p.get("published_at") or p.get("created_at") or ""),
+                           "reposter": None} for p in posts]
+            return merged_rec, has_more
         pinned: list[dict] = []
         main_by_id: dict[int, dict] = {}
         entries: list[dict] = []

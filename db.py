@@ -319,6 +319,15 @@ CREATE TABLE IF NOT EXISTS poll_votes (
   PRIMARY KEY (post_id, user_id),
   KEY idx_poll_votes_post (post_id, option_idx)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS feed_impressions (
+  user_id INT NOT NULL,
+  post_id INT NOT NULL,
+  shown_count INT NOT NULL DEFAULT 1,
+  last_shown_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, post_id),
+  KEY idx_feed_impressions_time (user_id, last_shown_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 """
 
 _settings_cache: dict[str, str] = {}
